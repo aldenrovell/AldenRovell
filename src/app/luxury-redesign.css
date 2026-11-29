@@ -385,3 +385,18 @@ body:not(:has(.ar-luxury-shop)) .site-header .desktop-nav .cp-nav-group>a{font-s
 .ar-product-variants:has(.ar-pack-instruction) .ar-variant-field:last-of-type{border-bottom:0}
 .ar-product-variants:has(.ar-pack-instruction) .ar-variant-choice.ar-variant-selected{background:#880e2b;border-color:#880e2b;color:#fff}
 @media(max-width:600px){.ar-product-variants:has(.ar-pack-instruction){padding:15px 12px}}
+
+/* Task 4 - Product details: related products + mobile sticky purchase bar */
+.ar-public-main .detail-related{max-width:1250px;margin:0 auto 30px}
+.ar-public-main .detail-related .ar-luxe-section-heading{margin:0 0 19px}
+.ar-public-main .detail-related .products-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
+@media(max-width:1100px){.ar-public-main .detail-related .products-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}}
+@media(max-width:780px){.ar-public-main .detail-related .products-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}}
+.ar-public-main .ar-sticky-buy-bar{display:none}
+@media(max-width:780px){
+ .ar-public-main .ar-sticky-buy-bar{display:flex;align-items:center;gap:12px;position:fixed;bottom:0;left:0;right:0;z-index:35;background:#fffaf5;border-top:1px solid #f0e1d7;padding:10px 12px calc(10px + env(safe-area-inset-bottom));box-shadow:0 -10px 26px #5d32230f}
+ .ar-public-main .ar-sticky-buy-bar .ar-sticky-buy-price{flex:1;font-family:'Playfair Display',Georgia,serif;font-weight:700;color:#890921;font-size:19px;line-height:1.25}
+ .ar-public-main .ar-sticky-buy-bar .ar-sticky-buy-add{flex:none;min-height:46px;padding-inline:20px}
+}
+@media(max-width:390px){.ar-public-main .ar-sticky-buy-bar .ar-sticky-buy-price{font-size:17px}}
+@media(max-width:780px){.ar-public-main .detail-layout{padding-bottom:150px}}

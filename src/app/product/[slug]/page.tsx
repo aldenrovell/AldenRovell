@@ -24,5 +24,6 @@ export default async function ProductPage({params}:{params:Promise<{slug:string}
  const p=(await getProducts()).find(x=>x.slug===slug&&x.published);
  if(!p)notFound();
  const settings=await getSettings();
- return <><script type="application/ld+json" dangerouslySetInnerHTML={{__html:serializeJsonLd(productStructuredData(p))}}/><ProductDetail product={p} settings={settings}/></>;
+ const all=await getProducts(); const related=all.filter(x=>x.id!==p.id&&x.published&&x.category.split('/')[0].trim()===p.category.split('/')[0].trim()).slice(0,4);
+ return <><script type="application/ld+json" dangerouslySetInnerHTML={{__html:serializeJsonLd(productStructuredData(p))}}/><ProductDetail product={p} settings={settings} related={related}/></>;
 }
