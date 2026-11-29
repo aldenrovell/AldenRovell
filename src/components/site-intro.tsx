@@ -49,7 +49,7 @@ export function SiteIntro(){
 
   useEffect(()=>{
     const media=window.matchMedia('(prefers-reduced-motion: reduce)');
-    const update=(event:MediaQueryListEvent)=>{reducedRef.current=event.matches;};
+    const update=()=>{reducedRef.current=media.matches;};
     update();
     media.addEventListener('change',update);
     return ()=>media.removeEventListener('change',update);
