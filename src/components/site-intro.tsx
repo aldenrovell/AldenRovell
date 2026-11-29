@@ -25,6 +25,7 @@ export function SiteIntro(){
   const skipRef=useRef<()=>void>(()=>{});
   const reducedRef=useRef(false);
   const seenRef=useRef(false);
+  const lastSceneRef=useRef<Phase>('logo');
 
   const setPhaseSafe=useCallback((next:Phase)=>{
     phaseRef.current=next;
@@ -114,10 +115,12 @@ export function SiteIntro(){
   if(phase==='done')return null;
 
   const fading=phase==='fading';
-  const logoActive=phase==='logo';
-  const brandActive=phase==='brand';
-  const productsActive=phase==='products';
-  const benefitsActive=phase==='benefits';
+  if(phase==='logo'||phase==='brand'||phase==='products'||phase==='benefits')lastSceneRef.current=phase;
+  const scenePhase=phase==='fading'?lastSceneRef.current:phase;
+  const logoActive=scenePhase==='logo';
+  const brandActive=scenePhase==='brand';
+  const productsActive=scenePhase==='products';
+  const benefitsActive=scenePhase==='benefits';
 
   return (
     <div className={fading?`${styles.overlay} ${styles.fading}`:styles.overlay} data-phase={phase}>
