@@ -1,0 +1,51 @@
+.overlay{
+  position:fixed;inset:0;z-index:200;overflow:hidden;
+  background:linear-gradient(180deg,#faf0e8 0%,#fffbf7 50%,#f9efe8 100%);
+}
+.fading{opacity:0;pointer-events:none;transition:opacity .5s ease;}
+.scene{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .45s ease;}
+.sceneOn{opacity:1;}
+.sceneBrand{flex-direction:column;justify-content:center;text-align:center;padding:0 8vw;gap:18px;}
+.sceneProducts{align-items:center;}
+.sceneBenefits{flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:0 8vw;max-width:760px;}
+.logoHalo{position:absolute;top:50%;left:50%;width:min(72vw,640px);aspect-ratio:1/1;transform:translate(-50%,-50%);background:radial-gradient(closest-side,rgba(143,25,50,.14),rgba(143,25,50,0) 72%);filter:blur(12px);}
+.logo{width:min(44vw,520px);height:auto;display:block;}
+@keyframes introLogoIn{from{opacity:0;transform:perspective(1000px) rotateX(-30deg) scale(.86);filter:blur(14px);}to{opacity:1;transform:perspective(1000px) rotateX(0deg) scale(1);filter:blur(0);}}
+.brandStage{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center;}
+.brand{font-family:'Playfair Display',Georgia,serif;font-weight:500;font-size:clamp(38px,6.4vw,76px);letter-spacing:-.05em;line-height:1.06;color:#321d1f;margin:0;}
+.brandInner{display:inline-block;transform:translateY(115%);animation:introBrandUp 1s cubic-bezier(.22,1,.36,1) forwards;font-family:'Playfair Display',Georgia,serif;font-weight:500;font-size:inherit;letter-spacing:inherit;line-height:inherit;color:inherit;}
+@keyframes introBrandUp{to{transform:translateY(0);}}
+.brandSub{font-family:'Poppins',sans-serif;font-size:10px;font-weight:700;letter-spacing:.32em;text-transform:uppercase;color:#8a6a60;margin:0;animation:introFadeIn .6s ease forwards;}
+@keyframes introFadeIn{from{opacity:0}to{opacity:1}}
+.showcase{position:absolute;inset:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;padding:0 4vw;align-content:center;}
+.showcaseItem{display:flex;flex-direction:column;align-items:center;gap:12px;opacity:0;transform:scale(.92);animation:introProductIn .8s cubic-bezier(.22,1,.36,1) forwards;}
+.showcaseItem:nth-child(1){animation-delay:0ms;}
+.showcaseItem:nth-child(2){animation-delay:400ms;}
+.showcaseItem:nth-child(3){animation-delay:800ms;}
+.showcaseItem:nth-child(4){animation-delay:1200ms;}
+@keyframes introProductIn{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:scale(1);}}
+.showcaseFrame{position:relative;width:100%;height:min(34vh,300px);border-radius:18px;overflow:hidden;background:radial-gradient(ellipse at 50% 18%,#fff6ee,#f0ddd0);box-shadow:inset 0 0 0 1px rgba(143,25,50,.08);}
+.showcaseImg{object-fit:cover!important;transform:scale(1);animation:introKenburns 12s ease-in-out infinite alternate;}
+@keyframes introKenburns{from{transform:scale(1)}to{transform:scale(1.07)}}
+.showcaseLabel{font-family:'Poppins',sans-serif;font-size:9px;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:#8a6a60;}
+.benefits{display:flex;flex-direction:column;gap:14px;width:100%;max-width:760px;}
+.benefit{display:flex;gap:16px;align-items:center;padding:16px 20px;border-radius:16px;background:rgba(255,255,255,.6);border:1px solid rgba(143,25,50,.1);box-shadow:0 10px 30px rgba(87,9,23,.06);}
+.benefitIcon{flex:none;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:rgba(143,25,50,.08);color:#8f1932;}
+.benefitCopy strong{font-family:'Playfair Display',Georgia,serif;font-size:20px;color:#321d1f;display:block;}
+.benefitCopy p{font-size:13px;color:#6f5551;margin:3px 0 0;line-height:1.55;}
+.skip{position:absolute;right:22px;bottom:22px;z-index:5;font-family:'Poppins',sans-serif;font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#8a6a60;background:rgba(255,255,255,.6);border:1px solid rgba(143,25,50,.18);border-radius:999px;padding:11px 18px;cursor:pointer;transition:color .25s,border-color .25s;}
+.skip:hover{color:#8f1932;border-color:#8f1932;}
+@media(max-width:780px){
+  .logo{width:min(60vw,420px);}
+  .showcase{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:0 6vw;}
+  .showcaseFrame{height:min(26vh,190px);border-radius:14px;}
+  .sceneBenefits{gap:10px;padding:0 7vw;}
+  .benefit{padding:12px 14px;gap:12px;}
+  .benefitIcon{width:40px;height:40px;}
+  .benefitCopy strong{font-size:17px;}
+  .benefitCopy p{font-size:12px;}
+  .skip{right:14px;bottom:14px;padding:9px 14px;font-size:10px;}
+}
+@media(prefers-reduced-motion:reduce){
+  .logo,.brandInner,.brandSub,.showcaseItem,.benefit{animation:none!important;transition:none!important;}
+}

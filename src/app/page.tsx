@@ -5,6 +5,7 @@ import {ArrowUpRight,Truck,RefreshCcw,CreditCard,ShoppingBag,Gift} from 'lucide-
 import {getProducts} from '@/lib/store';
 import {getCategories} from '@/lib/site-cms';
 import {FaqList} from '@/components/faq-list';
+import {SiteIntro} from '@/components/site-intro';
 import {SITE_URL,SITE_DESCRIPTION,homeStructuredData,serializeJsonLd} from '@/lib/seo';
 import {formatPrice,type Product} from '@/lib/types';
 export const dynamic='force-dynamic';
@@ -30,6 +31,7 @@ export default async function Home(){
  const featured=featuredIds.map(id=>products.find(p=>p.id===id)).filter((p):p is Product=>Boolean(p));
  const featuredProducts=[...featured,...products.filter(p=>!featured.some(f=>f.id===p.id))].slice(0,5);
  return <div className="ar-d1-home">
+  <SiteIntro/>
   <script type="application/ld+json" dangerouslySetInnerHTML={{__html:serializeJsonLd(homeStructuredData)}}/>
   <section className="ar-d1-hero" aria-label="Alden Rovell curated collection">
    <div className="ar-d1-hero-shell">
