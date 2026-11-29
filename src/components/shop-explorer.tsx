@@ -1,131 +1,297 @@
 'use client';
 import Image from 'next/image';
 import Link from 'next/link';
-import {useMemo,useState} from 'react';
+import {useCallback,useEffect,useMemo,useRef,useState} from 'react';
+import type {FormEvent} from 'react';
 import {useSearchParams,useRouter} from 'next/navigation';
-import {Search,SlidersHorizontal,X,ChevronRight,ArrowLeft,ArrowUpRight,ShoppingBag,Watch,Shirt,Truck,RefreshCcw,CreditCard} from 'lucide-react';
+import {ArrowUpRight,RefreshCcw,Search,ShieldCheck,SlidersHorizontal,Truck,X} from 'lucide-react';
 import {formatPrice,type Product} from '@/lib/types';
-import {ProductCard} from './product-card';
-type Category={id:string;name:string;slug:string;parent_id:string|null;visible:boolean;sort_order:number;image_url?:string|null};
-const SHOW_CATEGORIES=['Massagers','Jewellery','Footwear',"Men's Watches","Women's Watches","Men's T-Shirts","Women's T-Shirts"];
-const COLLECTION_COVERS=[
-{name:'Massagers',title:'Massagers',asset:'massagers',description:'Wellness & relaxation'},
-{name:'Jewellery',title:'Jewellery',asset:'jewellery',description:'Everyday elegance'},
-{name:'Footwear',title:"Men's Footwear",asset:'mens-footwear',audience:'men',description:'Styles coming soon'},
-{name:'Footwear',title:"Women's Footwear",asset:'womens-footwear',audience:'women',description:'Explore our styles'},
-{name:"Men's Watches",title:"Men's Watches",asset:'mens-watches',planned:true,description:'Coming soon'},
-{name:"Women's Watches",title:"Women's Watches",asset:'womens-watches',planned:true,description:'Timeless everyday watches'},
-{name:"Men's T-Shirts",title:"Men's T-Shirts",asset:'mens-tshirts',planned:true,description:'Everyday streetwear'},
-{name:"Women's T-Shirts",title:"Women's T-Shirts",asset:'womens-tshirts',description:'Shop the collection'}
+const SORTS=[
+ {value:'featured',label:'Featured'},
+ {value:'az',label:'Name: A to Z'},
+ {value:'za',label:'Name: Z to A'}
 ] as const;
-function LuxuryFlorals({corner}:{corner:'top'|'bottom'}){
- const spots=corner==='top'?[[51,105,1],[126,64,.88],[159,140,.69],[234,88,.58]]:[[66,109,.88],[145,157,.95],[214,84,.73],[281,135,.53]];
- return <svg className={'ar-luxury-flowers ar-luxury-flowers-'+corner} viewBox="0 0 350 245" role="presentation" aria-hidden="true" focusable="false">
-  <defs>
-   <radialGradient id={'ar-flower-'+corner}><stop offset="0" stopColor="#a91530"/><stop offset=".58" stopColor="#860d20"/><stop offset="1" stopColor="#3f0612"/></radialGradient>
-   <linearGradient id={'ar-branch-'+corner} x1="0" y1="0" x2="1" y2="1"><stop stopColor="#a27137"/><stop offset=".5" stopColor="#e9bd66"/><stop offset="1" stopColor="#7b4920"/></linearGradient>
-  </defs>
-  <g fill="none" stroke={'url(#ar-branch-'+corner+')'} strokeWidth="2.6" strokeLinecap="round">
-   <path d="M-15 30 C55 72 102 95 174 100 S296 123 353 167"/>
-   <path d="M77 84 Q87 41 148 18"/><path d="M161 99 Q191 34 263 27"/><path d="M194 114 Q202 159 254 196"/>
-  </g>
-  {spots.map(([x,y,scale],i)=><g key={i} transform={`translate(${x} ${y}) scale(${scale})`}>
-   {[0,72,144,216,288].map(angle=><ellipse key={angle} transform={`rotate(${angle})`} cy="-19" rx="17" ry="29" fill={'url(#ar-flower-'+corner+')'} stroke="#c75056" strokeWidth=".8"/>)}
-   <circle r="9" fill="#f1c777"/><circle r="5" fill="#ab712c"/>
-   {[0,60,120,180,240,300].map(deg=><circle key={deg} cx={Math.cos(deg*Math.PI/180)*5} cy={Math.sin(deg*Math.PI/180)*5} r="1.25" fill="#fff2af"/>)}
-  </g>)}
-  {[ [89,47],[177,70],[276,124],[305,155],[248,196] ].map(([x,y],i)=><circle key={i} cx={x} cy={y} r={i%2?4:6} fill="#a11c2a" stroke="#e1a75d" strokeWidth="2"/>)}
- </svg>;
+type SortValue=typeof SORTS[number]['value'];
+type GroupKey='footwear'|'jewellery'|'massagers'|'watches'|'tshirts'|'accessories'|'more';
+const GROUPS:ReadonlyArray<{key:GroupKey;label:string}>=[
+ {key:'footwear',label:'Footwear'},
+ {key:'jewellery',label:'Jewellery'},
+ {key:'massagers',label:'Massagers'},
+ {key:'watches',label:'Watches'},
+ {key:'tshirts',label:'T-Shirts'},
+ {key:'accessories',label:'Accessories'},
+ {key:'more',label:'More'}
+];
+const topCategory=(p:Product)=>p.category.split('/')[0].trim();
+const categoryPart=(p:Product)=>p.category.split('/').slice(1).join('/').trim();
+function groupKey(name:string):GroupKey{
+ const n=name.toLowerCase();
+ if(n.includes('footwear')||n.includes('shoe'))return 'footwear';
+ if(n.includes('jewellery'))return 'jewellery';
+ if(n.includes('massager'))return 'massagers';
+ if(n.includes('watch'))return 'watches';
+ if(n.includes('t-shirt')||n.includes('tshirt'))return 'tshirts';
+ if(n.includes('accessor'))return 'accessories';
+ return 'more';
 }
-export function ShopExplorer({products,categories=[]}:{products:Product[];categories?:Category[]}){
- const router=useRouter(),params=useSearchParams();
- const parents=categories.filter(c=>c.visible&&!c.parent_id&&SHOW_CATEGORIES.includes(c.name));
- const parent=parents.find(c=>c.name===(params.get('category')||''));
- const children=parent?categories.filter(c=>c.visible&&c.parent_id===parent.id):[];
- const requestedSub=params.get('subcategory')||'';
- const audience=parent?.name==='Footwear'?(params.get('audience')||''):'';
- const subcategory=children.some(c=>c.name===requestedSub&&(!audience||(audience==='women'?c.name.startsWith("Women's"):audience==='men'?c.name.startsWith("Men's"):true)))?requestedSub:'';
- const [search,setSearch]=useState(''),[sort,setSort]=useState('featured');
- const choose=(name:string,sub='')=>{
-  setSearch('');
-  router.push(!name?'/shop':'/shop?category='+encodeURIComponent(name)+(sub?'&subcategory='+encodeURIComponent(sub):''),{scroll:true});
- };
- const grouped=parent?.name==='Footwear'?{women:children.filter(c=>c.name.startsWith("Women's")),men:children.filter(c=>c.name.startsWith("Men's")),other:children.filter(c=>!c.name.startsWith("Women's")&&!c.name.startsWith("Men's"))}:null;
- const visibleFootwearGroups: [string,Category[]][] = !grouped ? [] : audience==='men' ? [['Men',grouped.men]] : audience==='women' ? [['Women',grouped.women]] : [['Women',grouped.women],['Men',grouped.men],['Accessories',grouped.other]];
- const filtered=useMemo(()=>{
-  if(!parent)return [];
-  let items=products.filter(p=>{
-   const [group,...rest]=p.category.split('/');
-   const part=rest.join('/').trim();
-   const audienceMatch=parent.name!=='Footwear'||!audience||(audience==='women'?part.startsWith("Women's"):audience==='men'?part.startsWith("Men's"):true);
-   return group.trim()===parent.name&&audienceMatch&&(!subcategory||part===subcategory)&&(p.title+' '+p.category+' '+p.shortDescription).toLowerCase().includes(search.trim().toLowerCase());
+function inCategory(p:Product,categoryParam:string,exactTop:boolean){
+ if(!categoryParam)return true;
+ const top=topCategory(p);
+ if(exactTop){
+  if(top===categoryParam)return true;
+  return categoryParam==='Footwear'&&groupKey(top)==='footwear';
+ }
+ return groupKey(top)===groupKey(categoryParam);
+}
+function inAudience(p:Product,audience:string,categoryParam:string){
+ if(audience!=='men'&&audience!=='women')return true;
+ if(groupKey(categoryParam)!=='footwear')return true;
+ const top=topCategory(p).toLowerCase();
+ const part=categoryPart(p).toLowerCase();
+ return audience==='men'
+  ?top.includes("men's")||part.startsWith("men's")
+  :top.includes("women's")||part.startsWith("women's");
+}
+export function ShopExplorer({products}:{products:Product[]}){
+ const router=useRouter();
+ const params=useSearchParams();
+ const categoryParam=params.get('category')||'';
+ const audience=params.get('audience')||'';
+ const subcategory=params.get('subcategory')||'';
+ const [search,setSearch]=useState('');
+ const [sort,setSort]=useState<SortValue>('featured');
+ const [minDraft,setMinDraft]=useState('');
+ const [maxDraft,setMaxDraft]=useState('');
+ const [priceMin,setPriceMin]=useState<number|null>(null);
+ const [priceMax,setPriceMax]=useState<number|null>(null);
+ const [filtersOpen,setFiltersOpen]=useState(false);
+ const filterButtonRef=useRef<HTMLButtonElement|null>(null);
+ const drawerRef=useRef<HTMLDivElement|null>(null);
+ const topNames=useMemo(()=>new Set(products.map(topCategory)),[products]);
+ const exactTop=Boolean(categoryParam)&&topNames.has(categoryParam);
+ const activeGroupKey:GroupKey|null=categoryParam?groupKey(categoryParam):null;
+ const showAudience=activeGroupKey==='footwear'&&(!categoryParam||categoryParam==='Footwear'||categoryParam==='Shoes');
+ const priceBounds=useMemo(()=>{
+  const values=products.map(p=>p.pricePkr).filter((value):value is number=>typeof value==='number');
+  if(!values.length)return null;
+  return {min:Math.min(...values),max:Math.max(...values)};
+ },[products]);
+ const categoryOptions=useMemo(()=>{
+  const counts=new Map<GroupKey,number>();
+  products.forEach(p=>{
+   const key=groupKey(topCategory(p));
+   counts.set(key,(counts.get(key)||0)+1);
   });
-  if(sort==='az')items=[...items].sort((a,b)=>a.title.localeCompare(b.title));
-  if(sort==='za')items=[...items].sort((a,b)=>b.title.localeCompare(a.title));
-  return items;
- },[products,parent,subcategory,audience,search,sort]);
- const enabledCovers=COLLECTION_COVERS.filter(c=>{
-  const cat=parents.find(x=>x.name===c.name);
-  return Boolean(cat&&(!('planned' in c&&c.planned)||products.some(p=>p.category.split('/')[0].trim()===c.name)));
- });
- const upcomingCovers=COLLECTION_COVERS.filter(c=>!enabledCovers.includes(c));
- const goToCollection=(c:typeof COLLECTION_COVERS[number])=>{
+  return GROUPS.filter(group=>counts.has(group.key)).map(group=>({...group,count:counts.get(group.key)||0}));
+ },[products]);
+ const subcategoryOptions=useMemo(()=>{
+  if(!categoryParam)return [];
+  const counts=new Map<string,number>();
+  products.forEach(p=>{
+   if(!inCategory(p,categoryParam,exactTop)||!inAudience(p,audience,categoryParam))return;
+   const part=categoryPart(p);
+   if(part)counts.set(part,(counts.get(part)||0)+1);
+  });
+  return [...counts.entries()].sort((a,b)=>a[0].localeCompare(b[0]));
+ },[products,categoryParam,audience,exactTop]);
+ const filtered=useMemo(()=>{
+  const term=search.trim().toLowerCase();
+  const items=products.filter(p=>{
+   if(!inCategory(p,categoryParam,exactTop))return false;
+   if(!inAudience(p,audience,categoryParam))return false;
+   if(subcategory&&categoryPart(p)!==subcategory)return false;
+   if(term&&!`${p.title} ${p.category} ${p.shortDescription}`.toLowerCase().includes(term))return false;
+   const price=p.pricePkr;
+   if(priceMin!==null&&(price===null||price<priceMin))return false;
+   if(priceMax!==null&&(price===null||price>priceMax))return false;
+   return true;
+  });
+  const sorted=[...items];
+  if(sort==='az')sorted.sort((a,b)=>a.title.localeCompare(b.title));
+  else if(sort==='za')sorted.sort((a,b)=>b.title.localeCompare(a.title));
+  return sorted;
+ },[products,categoryParam,exactTop,audience,subcategory,search,priceMin,priceMax,sort]);
+ const countLabel=filtered.length===products.length
+  ?`${products.length} ${products.length===1?'product':'products'}`
+  :`${filtered.length} of ${products.length} ${products.length===1?'product':'products'}`;
+ const hasFilters=Boolean(categoryParam||subcategory||search.trim()||priceMin!==null||priceMax!==null||minDraft.trim()||maxDraft.trim());
+ const selectCategory=(key:GroupKey|null)=>{
   setSearch('');
-  router.push('/shop?category='+encodeURIComponent(c.name)+('audience' in c?'&audience='+c.audience:''),{scroll:true});
+  if(!key){router.push('/shop',{scroll:false});return;}
+  const group=GROUPS.find(item=>item.key===key);
+  router.push('/shop?category='+encodeURIComponent(group?group.label:''),{scroll:false});
  };
- if(!parent)return <main className="ar-d1-home ar-d1-shop-landing ar-luxe-collections-page" aria-label="Alden Rovell shop collections">
-  <section className="ar-d1-width ar-luxe-collections-hero" aria-label="Discover Alden Rovell">
+ const selectAudience=(value:'men'|'women'|'')=>{
+  setSearch('');
+  const query=new URLSearchParams();
+  query.set('category',categoryParam||'Footwear');
+  if(value)query.set('audience',value);
+  router.push('/shop?'+query.toString(),{scroll:false});
+ };
+ const selectSubcategory=(name:string)=>{
+  setSearch('');
+  const query=new URLSearchParams();
+  if(categoryParam)query.set('category',categoryParam);
+  if(audience&&groupKey(categoryParam)==='footwear')query.set('audience',audience);
+  if(name)query.set('subcategory',name);
+  router.push('/shop'+(query.toString()?'?'+query.toString():''),{scroll:false});
+ };
+ const clearFilters=()=>{
+  setSearch('');
+  setMinDraft('');
+  setMaxDraft('');
+  setPriceMin(null);
+  setPriceMax(null);
+  router.push('/shop',{scroll:false});
+ };
+ const applyPrice=(event:FormEvent<HTMLFormElement>)=>{
+  event.preventDefault();
+  const min=minDraft.trim()===''?null:Number(minDraft);
+  const max=maxDraft.trim()===''?null:Number(maxDraft);
+  setPriceMin(min!==null&&Number.isFinite(min)?Math.max(0,min):null);
+  setPriceMax(max!==null&&Number.isFinite(max)?Math.max(0,max):null);
+ };
+ const closeFilters=useCallback(()=>{
+  setFiltersOpen(false);
+  window.requestAnimationFrame(()=>filterButtonRef.current?.focus());
+ },[]);
+ useEffect(()=>{
+  if(!filtersOpen)return;
+  const previous=document.body.style.overflow;
+  document.body.style.overflow='hidden';
+  const drawer=drawerRef.current;
+  const focusFrame=window.requestAnimationFrame(()=>{
+   drawer?.querySelector<HTMLButtonElement>('[data-drawer-close]')?.focus();
+  });
+  const onKey=(event:KeyboardEvent)=>{
+   if(event.key==='Escape'){event.preventDefault();closeFilters();return;}
+   if(event.key!=='Tab'||!drawer)return;
+   const focusable=drawer.querySelectorAll<HTMLElement>('button:not([disabled]),input:not([disabled]),select:not([disabled]),a[href]');
+   if(!focusable.length)return;
+   const first=focusable[0],last=focusable[focusable.length-1];
+   if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus();}
+   else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus();}
+  };
+  window.addEventListener('keydown',onKey);
+  return ()=>{
+   window.cancelAnimationFrame(focusFrame);
+   document.body.style.overflow=previous;
+   window.removeEventListener('keydown',onKey);
+  };
+ },[filtersOpen,closeFilters]);
+ const filterBody=<>
+  <div className="ar-shop-filter-group">
+   <h3>Category</h3>
+   <button type="button" className="ar-shop-cat" aria-pressed={!categoryParam} onClick={()=>selectCategory(null)}><span>All Products</span><em>{products.length}</em></button>
+   {categoryOptions.map(group=><button key={group.key} type="button" className="ar-shop-cat" aria-pressed={activeGroupKey===group.key} onClick={()=>selectCategory(group.key)}><span>{group.label}</span><em>{group.count}</em></button>)}
+  </div>
+  {showAudience&&<div className="ar-shop-filter-group">
+   <h3>Audience</h3>
+   <div className="ar-shop-audience" role="group" aria-label="Footwear audience">
+    <button type="button" aria-pressed={!audience} onClick={()=>selectAudience('')}>All</button>
+    <button type="button" aria-pressed={audience==='men'} onClick={()=>selectAudience('men')}>Men</button>
+    <button type="button" aria-pressed={audience==='women'} onClick={()=>selectAudience('women')}>Women</button>
+   </div>
+  </div>}
+  {subcategoryOptions.length>0&&<div className="ar-shop-filter-group">
+   <h3>Subcategory</h3>
+   <button type="button" className="ar-shop-subcat" aria-pressed={!subcategory} onClick={()=>selectSubcategory('')}><span>All {categoryParam}</span></button>
+   {subcategoryOptions.map(([name,count])=><button key={name} type="button" className="ar-shop-subcat" aria-pressed={subcategory===name} onClick={()=>selectSubcategory(name)}><span>{name}</span><em>{count}</em></button>)}
+  </div>}
+  {priceBounds&&<form className="ar-shop-filter-group" onSubmit={applyPrice}>
+   <h3>Price (PKR)</h3>
+   <div className="ar-shop-price-row">
+    <input type="number" inputMode="numeric" min={0} step={1} placeholder={String(priceBounds.min)} aria-label="Minimum price in PKR" value={minDraft} onChange={event=>setMinDraft(event.target.value)}/>
+    <span aria-hidden="true">—</span>
+    <input type="number" inputMode="numeric" min={0} step={1} placeholder={String(priceBounds.max)} aria-label="Maximum price in PKR" value={maxDraft} onChange={event=>setMaxDraft(event.target.value)}/>
+   </div>
+   <button type="submit" className="ar-shop-price-apply">Apply price</button>
+   <p className="ar-shop-price-note">{`Rs. ${priceBounds.min.toLocaleString('en-PK')} – ${priceBounds.max.toLocaleString('en-PK')}`}</p>
+  </form>}
+  <div className="ar-shop-filter-note"><span aria-hidden="true">✦</span> All prices are in Pakistani Rupees.</div>
+ </>;
+ return <div className="ar-shop-page">
+  <section className="ar-d1-width ar-luxe-collections-hero ar-shop-hero" aria-label="Shop the Alden Rovell collection">
    <div className="ar-luxe-collections-copy">
     <span className="ar-d1-eyebrow">ALDEN ROVELL / THE CURATED EDIT</span>
-    <h1>Explore our <em>Collections.</em></h1>
-    <p>Discover jewellery, footwear, watches and wellness essentials in our signature luxury collection.</p>
-    <span className="ar-luxe-collections-note">{enabledCovers.length} CURATED COLLECTIONS <span aria-hidden="true">✦</span> ELEGANCE FOR EVERYDAY</span>
+    <h1>Shop the <em>Collection.</em></h1>
+    <p>Jewellery, footwear, watches and wellness essentials — curated for everyday elegance.</p>
+    <span className="ar-luxe-collections-note">{products.length} {products.length===1?'PRODUCT':'PRODUCTS'} <span aria-hidden="true">✦</span> DELIVERED ACROSS PAKISTAN</span>
    </div>
    <div className="ar-luxe-collections-visual">
-    <Image src="/collection-covers/collections-hero.webp" fill priority unoptimized className="ar-luxe-collections-photo" alt="Alden Rovell curated jewellery, footwear, watches and wellness collection" sizes="(max-width:780px) 100vw, 55vw"/>
+    <Image src="/collection-covers/collections-hero.webp" fill priority unoptimized className="ar-luxe-collections-photo" alt="Alden Rovell curated collection" sizes="(max-width:780px) 100vw, 55vw"/>
    </div>
   </section>
-  <section className="ar-d1-width ar-d1-categories ar-luxe-shop-collection-section" aria-label="Shop our categories">
-   <div className="ar-luxe-section-heading"><span className="ar-d1-eyebrow">HANDPICKED FOR YOU</span><h2>Shop by <em>Category</em></h2><p>Choose your collection and discover the pieces inside.</p></div>
-   <div className="ar-d1-category-grid ar-luxe-shop-active-grid">{enabledCovers.map(c=><button type="button" key={c.title} className="ar-d1-category-card ar-luxe-shop-collection-card" onClick={()=>goToCollection(c)} aria-label={'Explore '+c.title}>
-    <span className="ar-d1-category-image"><Image src={'/collection-covers/'+c.asset+'.webp'} fill unoptimized alt={c.title+' collection'} sizes="(max-width:650px) 46vw,(max-width:1100px) 30vw,30vw" className="object-cover"/></span>
-    <span className="ar-luxe-shop-card-caption"><strong>{c.title}</strong><ArrowUpRight size={18} aria-hidden="true"/></span>
-    <span className="ar-luxe-shop-card-description">{c.name==="Women's T-Shirts"?`${products.filter(p=>p.category.split('/')[0].trim()===c.name).length} product(s) available`:c.description}</span>
-   </button>)}</div>
-   {upcomingCovers.length>0&&<div className="ar-luxe-shop-upcoming" aria-label="Upcoming collections">
-    <div className="ar-luxe-shop-upcoming-heading"><span className="ar-d1-eyebrow">WHAT'S NEXT</span><strong>Coming soon</strong></div>
-    <div className="ar-luxe-shop-upcoming-list">{upcomingCovers.map(c=><div key={c.title} className="ar-luxe-shop-upcoming-card">
-     <span className="ar-luxe-shop-upcoming-image"><Image src={'/collection-covers/'+c.asset+'.webp'} fill unoptimized alt={c.title+' preview'} sizes="68px"/></span>
-     <span className="ar-luxe-shop-upcoming-label"><strong>{c.title}</strong><small>Coming soon</small></span>
-    </div>)}</div>
-   </div>}
+  <section className="ar-d1-width ar-d1-policies ar-shop-policies" aria-label="Delivery, returns and checkout information">
+   <div><Truck/><p><strong>1 Item Delivery <b>Rs. 199</b></strong><small>Across Pakistan</small></p></div>
+   <div><Truck/><p><strong>2+ Items <b>Free Delivery</b></strong><small>Across Pakistan</small></p></div>
+   <div><RefreshCcw/><p><strong>7 Day Returns</strong><small>For eligible requests</small></p></div>
+   <div><ShieldCheck/><p><strong>Secure Shopping</strong><small>Cash on Delivery available</small></p></div>
   </section>
-  <section className="ar-d1-width ar-d1-featured ar-luxe-shop-all-products" aria-label="All Alden Rovell products">
-   <div className="ar-d1-titlebar">
-    <div><span className="ar-d1-eyebrow">THE ALDEN ROVELL COLLECTION</span><h2>Explore All <em>Products</em></h2><p>Browse all {products.length} products available in our catalogue.</p></div>
-    <span className="ar-luxe-shop-product-count">{products.length} PRODUCTS</span>
-   </div>
-   <div className="ar-d1-product-grid ar-luxe-shop-products-grid">{products.map(p=><Link href={'/product/'+p.slug} className="ar-d1-product-card" key={p.id} aria-label={'View '+p.title}>
-    <div className="ar-d1-product-image">
-     <Image src={p.images[0]?.src||'/brand/mark-clean.png'} alt={p.images[0]?.alt||p.title} fill unoptimized sizes="(max-width:600px) 48vw,(max-width:1000px) 30vw,22vw" className="object-contain"/>
-     <span className="ar-luxe-card-icon"><ShoppingBag size={17}/></span>
+  <section className="ar-d1-width ar-shop-catalog" aria-labelledby="ar-shop-heading">
+   <aside className="ar-shop-sidebar" aria-label="Product filters">
+    <div className="ar-shop-filter-head">
+     <strong>Filters</strong>
+     <button type="button" className="ar-shop-clear" onClick={clearFilters} disabled={!hasFilters}>Clear filters</button>
     </div>
-    <div className="ar-d1-product-info"><small>{p.category.split('/')[0].trim()}</small><strong>{p.title}</strong><b>{formatPrice(p.pricePkr)}</b></div>
-   </Link>)}</div>
+    {filterBody}
+   </aside>
+   <div className="ar-shop-main">
+    <div className="ar-shop-head">
+     <div>
+      <span className="ar-d1-eyebrow">THE ALDEN ROVELL COLLECTION</span>
+      <h2 id="ar-shop-heading">Shop All <em>Products</em></h2>
+      <p className="ar-shop-count" aria-live="polite">{countLabel}</p>
+     </div>
+     <div className="ar-shop-controls">
+      <button type="button" ref={filterButtonRef} className="ar-shop-filter-button" onClick={()=>setFiltersOpen(true)} aria-expanded={filtersOpen} aria-controls={filtersOpen?'ar-shop-filters':undefined}><SlidersHorizontal size={15} aria-hidden="true"/> Filters</button>
+      <label className="ar-shop-sort"><span>Sort by</span><select value={sort} onChange={event=>setSort(event.target.value as SortValue)} aria-label="Sort products">{SORTS.map(option=><option key={option.value} value={option.value}>{option.label}</option>)}</select></label>
+     </div>
+    </div>
+    <div className="ar-shop-search-row">
+     <div className="ar-shop-search">
+      <Search size={16} aria-hidden="true"/>
+      <input type="search" aria-label="Search products" placeholder="Search products" value={search} onChange={event=>setSearch(event.target.value)}/>
+      {search&&<button type="button" aria-label="Clear search" onClick={()=>setSearch('')}><X size={14} aria-hidden="true"/></button>}
+     </div>
+    </div>
+    {products.length===0?<div className="ar-shop-empty">
+     <Search size={28} aria-hidden="true"/>
+     <h2>No products available yet</h2>
+     <p>The collection is being prepared. Please check back soon.</p>
+    </div>:filtered.length?<div className="ar-shop-grid">{filtered.map(p=><article className="ar-shop-card" key={p.id}>
+     <Link href={'/product/'+p.slug} className="ar-shop-card-media" aria-label={'View '+p.title}>
+      <Image src={p.images[0]?.src||'/brand/mark-clean.png'} alt={p.images[0]?.alt||p.title} fill unoptimized sizes="(max-width:640px) 50vw,(max-width:1120px) 45vw,30vw" className="ar-shop-card-img"/>
+     </Link>
+     <div className="ar-shop-card-body">
+      <span className="ar-shop-card-cat">{topCategory(p)}</span>
+      <h3><Link href={'/product/'+p.slug}>{p.title}</Link></h3>
+      <div className="ar-shop-card-foot">
+       <b className="ar-shop-card-price">{formatPrice(p.pricePkr)}</b>
+       <Link href={'/product/'+p.slug} className="ar-shop-card-cta">View Details <ArrowUpRight size={13} aria-hidden="true"/></Link>
+      </div>
+     </div>
+    </article>)}</div>:<div className="ar-shop-empty">
+     <Search size={28} aria-hidden="true"/>
+     <h2>No products match these filters</h2>
+     <p>Try a different category or widen the price range to see more of the collection.</p>
+     <button type="button" className="ar-shop-empty-btn" onClick={clearFilters}>Clear filters</button>
+    </div>}
+   </div>
   </section>
-  <section className="ar-d1-width ar-d1-policies ar-luxe-shop-policies" aria-label="Store policies"><div><Truck/><p><strong>1 Item Delivery <b>Rs. 199</b></strong><small>Across Pakistan</small></p></div><div><Truck/><p><strong>2+ Items <b>Free Delivery</b></strong><small>Across Pakistan</small></p></div><div><RefreshCcw/><p><strong>7 Day Returns</strong><small>Eligible requests</small></p></div><div><CreditCard/><p><strong>Cash on Delivery</strong><small>At checkout</small></p></div></section>
- </main>;
- return <div className="container standard-page ar-shop-category-view">
-  <div className="ar-shop-category-title"><span className="eyebrow">ALDEN ROVELL / {parent.name.toUpperCase()}</span><h1>{audience?(audience==='women'?"Women's Footwear":"Men's Footwear"):parent.name}<span className="heading-dot">.</span></h1><p>Discover the {audience?audience+"'s footwear":parent.name.toLowerCase()} collection.</p></div>
-  {parent.name==='Footwear'&&<div className="ar-d1-gender-tabs" aria-label="Footwear selection"><button className={!audience?'selected':''} onClick={()=>choose('Footwear')}>All Footwear</button><button className={audience==='women'?'selected':''} onClick={()=>router.push('/shop?category=Footwear&audience=women')}>Women's Footwear</button><button className={audience==='men'?'selected':''} onClick={()=>router.push('/shop?category=Footwear&audience=men')}>Men's Footwear</button></div>}
-  <div className="ar-shop-navigation"><button type="button" className="ar-back-categories" onClick={()=>choose('')}><ArrowLeft size={16}/> All categories</button><span className="eyebrow">{parent.name.toUpperCase()} COLLECTION</span></div>
-  <div className="shop-tools"><div className="shop-search"><Search size={19}/><input type="search" aria-label="Search within this category" placeholder={'Search '+parent.name.toLowerCase()} value={search} onChange={e=>setSearch(e.target.value)}/>{search&&<button type="button" aria-label="Clear search" onClick={()=>setSearch('')}><X size={17}/></button>}</div><div className="sort-wrap"><SlidersHorizontal size={17}/><select aria-label="Sort products" value={sort} onChange={e=>setSort(e.target.value)}><option value="featured">Featured</option><option value="az">Name: A to Z</option><option value="za">Name: Z to A</option></select></div></div>
-  {grouped?<section className="ar-categories-grouped" aria-label="Explore Footwear">
-    <div className="subcategory-heading"><strong>{audience==='men'?"Explore Men's Footwear":audience==='women'?"Explore Women's Footwear":'Explore Footwear'}</strong><span>{audience?'Browse this collection':'Choose women\'s, men\'s or accessories'}</span></div>
-    <div className="ar-footwear-group-links"><button className={!subcategory?'active':''} onClick={()=>{setSearch('');router.push('/shop?category=Footwear'+(audience?'&audience='+audience:''),{scroll:false})}}>{audience==='men'?"All Men's Footwear":audience==='women'?"All Women's Footwear":'All Footwear'}</button>{visibleFootwearGroups.filter(([,items])=>items.length>0).map(([label,items])=><a key={label} href={'#footwear-'+label.toLowerCase()}>{label} <span>{items.length}</span></a>)}</div>
-    {visibleFootwearGroups.filter(([,items])=>items.length>0).map(([label,items])=><div className="ar-category-group" key={label} id={'footwear-'+label.toLowerCase()}><h3>{label==='Accessories'?'Footwear Accessories':label+"'s Footwear"}</h3><div className="ar-category-grid"><div className="ar-category-grid-items">{items.map(c=><button type="button" key={c.id} className={'subcategory-choice '+(subcategory===c.name?'selected':'')} onClick={()=>{setSearch('');router.push('/shop?category=Footwear'+(audience?'&audience='+audience:'')+'&subcategory='+encodeURIComponent(c.name),{scroll:false})}}><span className="subcategory-icon">{c.image_url?<img src={c.image_url} alt="" loading="lazy" width={88} height={88} className="subcategory-photo"/>:<span aria-hidden="true">👟</span>}</span><span>{c.name}</span></button>)}</div></div></div>)}
-  </section>:children.length>0&&<section className="shop-subcategories" aria-label={parent.name+' subcategories'}><div className="subcategory-heading"><strong>Explore {parent.name}</strong><span>{children.length} subcategories</span></div><div className="subcategory-scroll"><button type="button" className={'subcategory-choice '+(!subcategory?'selected':'')} onClick={()=>choose(parent.name)}><span className="subcategory-icon">✦</span><span>View All</span></button>{children.map(c=><button type="button" key={c.id} className={'subcategory-choice '+(subcategory===c.name?'selected':'')} onClick={()=>choose(parent.name,c.name)}><span className="subcategory-icon">{c.image_url?<img src={c.image_url} alt="" loading="lazy" width={88} height={88} className="subcategory-photo"/>:<span aria-hidden="true">{parent.name==='Jewellery'?'💍':'💆'}</span>}</span><span>{c.name}</span></button>)}</div></section>}
-  <div className="results-line"><span aria-live="polite">{filtered.length} product{filtered.length===1?'':'s'}</span><span>{subcategory||parent.name}</span></div>
-  {filtered.length?<div className="products-grid">{filtered.map((product,index)=><ProductCard key={product.id} product={product} index={index}/>)}</div>:<div className="empty-panel"><Search size={27}/><h2>{audience==='men'?"Men's footwear coming soon":'No matching products'}</h2><p>{audience==='men'?"We're preparing this collection. No men's footwear products are listed yet.":'Try another subcategory or explore the full collection.'}</p><button type="button" className="btn btn-dark" onClick={()=>choose(parent.name)}>View all in {parent.name} <ChevronRight size={16}/></button></div>}
+  {filtersOpen&&<div className="ar-shop-drawer-layer">
+   <button type="button" className="ar-shop-drawer-backdrop" onClick={closeFilters} aria-label="Close filters" tabIndex={-1}/>
+   <div className="ar-shop-drawer" id="ar-shop-filters" ref={drawerRef} role="dialog" aria-modal="true" aria-labelledby="ar-shop-filters-title">
+    <div className="ar-shop-drawer-head">
+     <strong id="ar-shop-filters-title">Filters</strong>
+     <div className="ar-shop-drawer-actions">
+      <button type="button" className="ar-shop-clear" onClick={clearFilters} disabled={!hasFilters}>Clear filters</button>
+      <button type="button" className="ar-shop-drawer-close" data-drawer-close onClick={closeFilters} aria-label="Close filters"><X size={18} aria-hidden="true"/></button>
+     </div>
+    </div>
+    <div className="ar-shop-drawer-body">{filterBody}</div>
+    <button type="button" className="ar-shop-drawer-apply" onClick={closeFilters}>View {filtered.length} {filtered.length===1?'product':'products'}</button>
+   </div>
+  </div>}
  </div>;
 }
