@@ -35,6 +35,7 @@
 .ar-public-main .ar-shop-page .ar-shop-head h2 em{color:#821029;font-weight:400}
 .ar-public-main .ar-shop-page .ar-shop-count{margin:0;color:#7f6861;font-size:12px}
 .ar-public-main .ar-shop-page .ar-shop-controls{display:flex;align-items:center;gap:9px;flex:none}
+.ar-public-main .ar-shop-page .ar-shop-sticky-toolbar{display:none}
 .ar-public-main .ar-shop-page .ar-shop-filter-button{display:none;align-items:center;gap:7px;border:1px solid #e4d0c4;border-radius:999px;background:#fffaf5;color:#6b4a42;font:inherit;font-size:11px;font-weight:800;letter-spacing:.04em;padding:10px 15px;cursor:pointer}
 .ar-public-main .ar-shop-page .ar-shop-sort{display:flex;align-items:center;gap:8px;border:1px solid #e4d0c4;border-radius:999px;background:#fffaf5;padding:8px 13px;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:#8a6d64;font-weight:800}
 .ar-public-main .ar-shop-page .ar-shop-sort select{border:0;background:transparent;font:inherit;font-size:11px;letter-spacing:0;text-transform:none;color:#4a312e;font-weight:700;outline:none;cursor:pointer;max-width:190px}
@@ -80,9 +81,13 @@
  .ar-public-main .ar-shop-page .ar-shop-catalog{grid-template-columns:1fr;gap:0}
  .ar-public-main .ar-shop-page .ar-shop-sidebar{display:none}
  .ar-public-main .ar-shop-page .ar-shop-filter-button{display:inline-flex}
+ .ar-public-main .ar-shop-page .ar-shop-head .ar-shop-controls{display:none}
+ .ar-public-main .ar-shop-page .ar-shop-sticky-toolbar{display:flex;align-items:center;gap:10px;position:sticky;top:76px;z-index:30;padding:9px 12px;background:#fffaf5;border:1px solid #f0e1d7;border-radius:16px;box-shadow:0 10px 26px #5d32230f}
 }
 @media(max-width:640px){
  .ar-public-main .ar-shop-page{padding-top:12px}
+ .ar-public-main .ar-shop-page .ar-shop-card-media{aspect-ratio:1/1}
+ .ar-public-main .ar-shop-page .ar-shop-card-img{padding:0!important}
  .ar-public-main .ar-shop-page .ar-shop-head{flex-direction:column;align-items:flex-start;gap:12px}
  .ar-public-main .ar-shop-page .ar-shop-controls{width:100%;justify-content:space-between}
  .ar-public-main .ar-shop-page .ar-shop-sort{flex:1;justify-content:space-between}

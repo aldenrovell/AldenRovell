@@ -248,6 +248,10 @@ export function ShopExplorer({products}:{products:Product[]}){
       <label className="ar-shop-sort"><span>Sort by</span><select value={sort} onChange={event=>setSort(event.target.value as SortValue)} aria-label="Sort products">{SORTS.map(option=><option key={option.value} value={option.value}>{option.label}</option>)}</select></label>
      </div>
     </div>
+    <div className="ar-shop-sticky-toolbar">
+     <button type="button" ref={filterButtonRef} className="ar-shop-filter-button" onClick={()=>setFiltersOpen(true)} aria-expanded={filtersOpen} aria-controls={filtersOpen?'ar-shop-filters':undefined}><SlidersHorizontal size={15} aria-hidden="true"/> Filters</button>
+     <label className="ar-shop-sort"><span>Sort by</span><select value={sort} onChange={event=>setSort(event.target.value as SortValue)} aria-label="Sort products">{SORTS.map(option=><option key={option.value} value={option.value}>{option.label}</option>)}</select></label>
+    </div>
     <div className="ar-shop-search-row">
      <div className="ar-shop-search">
       <Search size={16} aria-hidden="true"/>
