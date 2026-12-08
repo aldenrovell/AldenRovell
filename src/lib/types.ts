@@ -13,4 +13,4 @@ export const validVariant=(p:Product,item:Pick<CartItem,'color'|'size'>)=>p.pack
 export const cartItemKey=(item:Pick<CartItem,'id'|'color'|'size'>)=>[item.id,item.color||'',item.size||''].join('::');
 export const matchingImage=(p:Product,color?:string)=>color?p.images.find(i=>i.role.toLowerCase().includes(color.toLowerCase()))??p.images[0]:p.images[0];
 export const itemsAvailable=(items:CartItem[],products:Product[])=>items.length>0&&items.every(item=>{const p=products.find(p=>p.id===item.id);return !!p&&canPurchase(p)&&validVariant(p,item)&&Number.isInteger(item.quantity)&&item.quantity>0&&item.quantity<=10;})&&products.every(p=>items.filter(i=>i.id===p.id).reduce((a,i)=>a+i.quantity,0)<=(p.stock??0));
-export const getDeliveryFee=(quantity:number):number=>quantity>=2?0:quantity===1?199:0;
+export const getDeliveryFee=(quantity:number,shippingFeePkr:number|null=null):number=>quantity>=2?0:(shippingFeePkr??199);
