@@ -1,3 +1,4 @@
+import '@/app/product-page.css';
 import {notFound} from 'next/navigation';
 import type {Metadata} from 'next';
 import {getProducts,getSettings} from '@/lib/store';

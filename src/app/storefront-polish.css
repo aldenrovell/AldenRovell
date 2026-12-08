@@ -32,6 +32,18 @@ body{background:var(--ar-2026-paper);color:var(--ar-2026-ink)}
 .site-header .desktop-nav .ar-product-menu a{color:#28211e!important;white-space:normal}
 .site-header .desktop-nav .ar-product-menu .ar-product-menu-header a{color:#a71426!important}
 .site-header .desktop-nav .ar-product-menu .ar-product-menu-end{color:#9c1122!important;text-align:center}
+.site-header .desktop-nav .cp-nav-group>.ar-category-trigger{display:inline-block;background:transparent;border:0;padding:0;cursor:pointer;color:#f4f0ef;font-size:12px;font-weight:600;line-height:1.5;text-align:left}
+.site-header .desktop-nav .cp-nav-group.ar-category-open>.ar-category-trigger{color:#fff}
+.site-header .desktop-nav .cp-nav-group .ar-category-menu{position:absolute;z-index:300;left:50%;top:calc(100% + 12px);width:min(390px,88vw);max-width:calc(100vw - 40px);background:#fffaf7!important;color:#241b19!important;border:1px solid #ebded8;border-radius:21px;padding:15px;box-shadow:0 28px 70px #09060643;opacity:0;visibility:hidden;pointer-events:none;transform:translate(-50%,11px);transition:opacity .26s ease,transform .26s ease,visibility .26s}
+.site-header .desktop-nav .cp-nav-group.ar-category-open>.ar-category-menu{opacity:1;visibility:visible;pointer-events:auto;transform:translate(-50%,0)}
+.site-header .desktop-nav .cp-nav-group .ar-category-menu-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px}
+.site-header .desktop-nav .cp-nav-group .ar-category-menu-head>span{color:#aa192a}
+.site-header .desktop-nav .cp-nav-group .ar-category-menu-head a{color:#a71426!important}
+.site-header .desktop-nav .cp-nav-group .ar-category-menu-list{border-top:1px solid #f0e4de}
+.site-header .desktop-nav .cp-nav-group .ar-category-menu-row a{display:block;padding:13px 0;color:#28211e!important;text-decoration:none;font-size:12px;font-weight:600;line-height:1.5}
+.site-header .desktop-nav .cp-nav-group .ar-category-menu-row a:hover{color:#17130f}
+.mobile-nav-category{margin-top:10px}
+.mobile-nav-category-toggle{display:block;width:100%;padding:17px 0;background:transparent;border:0;border-bottom:1px solid var(--line);text-align:left;font-weight:700;font-size:20px;line-height:1.4;color:var(--ink);cursor:pointer}
 .site-header .desktop-nav .ar-product-menu-item{border-radius:12px;background:transparent;min-height:66px}
 .site-header .desktop-nav .ar-product-menu-item:hover{background:#f4eae5;color:#9a1727!important}
 .site-header .desktop-nav .ar-product-menu-item .ar-product-menu-photo{width:56px;height:56px;min-width:56px;border:1px solid #eadbd4;border-radius:50%;background:#faf4ed;display:block;position:relative;overflow:hidden}

@@ -17,7 +17,7 @@ export function CheckoutView({products,settings}:{products:Product[];settings:St
  const lines=items.map(x=>({...x,product:products.find(p=>p.id===x.id)}));
  const eligible=itemsAvailable(items,products);
  const subtotal=lines.reduce((a,x)=>a+(x.product?.pricePkr??0)*x.quantity,0);
- const quantity=items.reduce((sum,x)=>sum+x.quantity,0),shipping=getDeliveryFee(quantity);
+ const quantity=items.reduce((sum,x)=>sum+x.quantity,0),shipping=getDeliveryFee(quantity, settings.shippingFeePkr);
  const feeKnown=settings.codEnabled;
  async function submit(e:React.FormEvent){
   e.preventDefault();setError('');

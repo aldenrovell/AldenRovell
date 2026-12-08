@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {validatePkPhone,validateOrderPayload,validateContactPayload} from '../src/lib/validate.ts';
+import {getDeliveryFee} from '../src/lib/types.ts';
 const valid={customer:{name:'Example Customer',phone:'03001234567',city:'Karachi',province:'Sindh',address:'House 15, Example Road, Karachi',notes:''},items:[{id:'P01',quantity:1}],idempotencyKey:'fd0bdab2-5485-4582-824c-0a0c54e019a1'};
 test('accepts Pakistani mobile numbers',()=>{assert.equal(validatePkPhone('03001234567'),true);assert.equal(validatePkPhone('+923001234567'),true);assert.equal(validatePkPhone('0300-1234567'),true);});
 test('rejects invalid mobile numbers',()=>{assert.equal(validatePkPhone('123'),false);assert.equal(validatePkPhone('0213314567'),false);});
@@ -35,3 +36,5 @@ test('accepts valid contact forms and ignores bot honeypot',()=>{
  assert.equal(bot.ok,true);
  if(bot.ok)assert.equal(bot.honeypot,true);
 });
+test('delivery is free for two or more items',()=>{assert.equal(getDeliveryFee(2,199),0);assert.equal(getDeliveryFee(3,250),0);});
+test('single item delivery uses the configured shipping fee',()=>{assert.equal(getDeliveryFee(1,199),199);assert.equal(getDeliveryFee(1,250),250);});

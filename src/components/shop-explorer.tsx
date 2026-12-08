@@ -5,7 +5,7 @@ import {useCallback,useEffect,useMemo,useRef,useState} from 'react';
 import type {FormEvent} from 'react';
 import {useSearchParams,useRouter} from 'next/navigation';
 import {ArrowUpRight,RefreshCcw,Search,ShieldCheck,SlidersHorizontal,Truck,X} from 'lucide-react';
-import {formatPrice,type Product} from '@/lib/types';
+import {formatPrice,getDeliveryFee,type Product,type StoreSettings} from '@/lib/types';
 const SORTS=[
  {value:'featured',label:'Featured'},
  {value:'az',label:'Name: A to Z'},
@@ -52,7 +52,7 @@ function inAudience(p:Product,audience:string,categoryParam:string){
   ?top.includes("men's")||part.startsWith("men's")
   :top.includes("women's")||part.startsWith("women's");
 }
-export function ShopExplorer({products}:{products:Product[]}){
+export function ShopExplorer({products,settings}:{products:Product[];settings:StoreSettings}){
  const router=useRouter();
  const params=useSearchParams();
  const categoryParam=params.get('category')||'';
@@ -223,8 +223,8 @@ export function ShopExplorer({products}:{products:Product[]}){
    </div>
   </section>
   <section className="ar-d1-width ar-d1-policies ar-shop-policies" aria-label="Delivery, returns and checkout information">
-   <div><Truck/><p><strong>1 Item Delivery <b>Rs. 199</b></strong><small>Across Pakistan</small></p></div>
-   <div><Truck/><p><strong>2+ Items <b>Free Delivery</b></strong><small>Across Pakistan</small></p></div>
+   <div><Truck/><p><strong>1 Item Delivery <b>{formatPrice(getDeliveryFee(1, settings.shippingFeePkr))}</b></strong><small>Across Pakistan</small></p></div>
+   <div><Truck/><p><strong>2+ Items <b>{getDeliveryFee(2, settings.shippingFeePkr)===0?'Free Delivery':formatPrice(getDeliveryFee(2, settings.shippingFeePkr))}</b></strong><small>Across Pakistan</small></p></div>
    <div><RefreshCcw/><p><strong>7 Day Returns</strong><small>For eligible requests</small></p></div>
    <div><ShieldCheck/><p><strong>Secure Shopping</strong><small>Cash on Delivery available</small></p></div>
   </section>

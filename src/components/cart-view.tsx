@@ -20,7 +20,7 @@ export function CartView({ products, settings }: { products: Product[]; settings
   const subtotal = lines.reduce((n, x) => n + (x.p?.pricePkr ?? 0) * x.it.quantity, 0);
   const eligible = itemsAvailable(items, products);
   const count = items.reduce((n, x) => n + x.quantity, 0);
-  const delivery = getDeliveryFee(count);
+  const delivery = getDeliveryFee(count, settings.shippingFeePkr);
   const feeKnown = settings.codEnabled;
 
   return (
