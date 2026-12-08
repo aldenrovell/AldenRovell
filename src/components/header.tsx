@@ -1,7 +1,7 @@
 'use client';
 import Link from 'next/link';import Image from 'next/image';import {usePathname} from 'next/navigation';import {Search,ShoppingBag,Menu,X,ArrowUpRight} from 'lucide-react';import {useEffect,useRef,useState} from 'react';import {useCart} from './cart-provider';import type {Product} from '@/lib/types';import {OfferTicker} from './offer-ticker';
 type Cat={id:string;name:string;slug:string;parent_id:string|null;visible:boolean;image_url?:string|null};
-export function Header({categories=[],brand={},products[] }:{categories?:Cat[];brand?:Record<string,string>;products?:Product[]}}){
+export function Header({categories=[],brand={},products=[]}:{categories?:Cat[];brand?:Record<string,string>;products?:Product[]}){
  const [open,setOpen]=useState(false),path=usePathname(),{count}=useCart();
  const [categoryOpen,setCategoryOpen]=useState(false);
  const [mobileCategoryOpen,setMobileCategoryOpen]=useState(false);
