@@ -1,59 +1,65 @@
 'use client';
-
 import {useEffect,useRef,useState} from 'react';
 import Image from 'next/image';
 import styles from './site-intro.module.css';
 
-const INTRO_SESSION_KEY='alden-rovell-intro-v1';
-type Phase='logo'|'brand'|'fading'|'done';
-
+const KEY='alden-rovell-intro-v2';
 export function SiteIntro(){
-  const [phase,setPhase]=useState<Phase>('done');
-  const skipRef=useRef<HTMLButtonElement>(null);
-  const active=phase!=='done';
+  const [active,setActive]=useState(false);
+  const dismiss=useRef<()=>void>(()=>{});
+  const button=useRef<HTMLButtonElement>(null);
   useEffect(()=>{
     const media=window.matchMedia('(prefers-reduced-motion: reduce)');
-    try{if(window.sessionStorage.getItem(INTRO_SESSION_KEY)||window.localStorage.getItem('alden-rovell-motion-v1')==='off')return;}catch{}
     if(media.matches)return;
-    let timers:number[]=[];
-    let finished=false;
-    const clear=()=>{timers.forEach(id=>window.clearTimeout(id));timers=[];};
-    const later=(fn:()=>void,ms:number)=>timers.push(window.setTimeout(fn,ms));
-    const finish=()=>{if(finished)return;finished=true;clear();setPhase('done');try{window.sessionStorage.setItem(INTRO_SESSION_KEY,'1');}catch{}};
-    const skip=()=>{if(finished)return;clear();setPhase('fading');later(finish,500);};
-    const onKey=(event:KeyboardEvent)=>{if(event.key==='Escape')skip();};
-    const onMotion=()=>{if(media.matches)finish();};
-    setPhase('logo');
-    later(()=>setPhase('brand'),1500);
-    later(()=>setPhase('fading'),2500);
-    later(finish,3000);
-    window.addEventListener('keydown',onKey);
-    media.addEventListener('change',onMotion);
-    const button=skipRef;
-    const onSkip=()=>skip();
-    // The button is mounted after the initial effect; delegate within the overlay.
-    const onClick=(event:MouseEvent)=>{if(button.current&&event.target instanceof Node&&button.current.contains(event.target))onSkip();};
-    document.addEventListener('click',onClick);
-    return ()=>{clear();window.removeEventListener('keydown',onKey);media.removeEventListener('change',onMotion);document.removeEventListener('click',onClick);};
+    try{if(sessionStorage.getItem(KEY)||localStorage.getItem('alden-rovell-motion-v1')==='off')return;}catch{}
+    const previous=document.activeElement;
+    const overflow=document.body.style.overflow;
+    let ended=false;
+    let timer=0;
+    const finish=()=>{
+      if(ended)return;
+      ended=true;
+      window.clearTimeout(timer);
+      setActive(false);
+      try{sessionStorage.setItem(KEY,'1');}catch{}
+    };
+    dismiss.current=finish;
+    const key=(e:KeyboardEvent)=>{if(e.key==='Escape'){e.preventDefault();finish();}else if(e.key==='Tab'){e.preventDefault();button.current?.focus();}};
+    const motion=()=>{if(media.matches)finish();};
+    document.body.style.overflow='hidden';
+    setActive(true);
+    timer=window.setTimeout(finish,4500);
+    window.addEventListener('keydown',key);
+    media.addEventListener('change',motion);
+    return ()=>{
+      window.clearTimeout(timer);
+      window.removeEventListener('keydown',key);
+      media.removeEventListener('change',motion);
+      document.body.style.overflow=overflow;
+      dismiss.current=()=>{};
+      if(previous instanceof HTMLElement && previous!==document.body)previous.focus({preventScroll:true});
+    };
   },[]);
   useEffect(()=>{
+    if(active){button.current?.focus({preventScroll:true});}
+    else{ /* Release scroll lock immediately after dismissal. */ }
+  },[active]);
+  useEffect(()=>{
     if(!active)return;
-    const previous=document.body.style.overflow;
-    document.body.style.overflow='hidden';
-    return ()=>{document.body.style.overflow=previous;};
+    return ()=>{document.body.style.overflow='';};
   },[active]);
   if(!active)return null;
-  return <div className={phase==='fading'?styles.overlay+' '+styles.fading:styles.overlay} data-phase={phase}>
-    <div className={styles.scene+(phase==='logo'?' '+styles.sceneOn:'')} aria-hidden={phase!=='logo'}>
+  return <div className={styles.overlay} role="dialog" aria-modal="true" aria-label="Alden Rovell introduction">
+    <div className={styles.backdrop} aria-hidden="true"/>
+    <div className={styles.frame} aria-hidden="true"/>
+    <div className={styles.scene} aria-hidden="true">
       <div className={styles.logoHalo}/>
-      <Image src="/brand/primary-logo.png" alt="Alden Rovell" width={520} height={173} priority className={styles.logo}/>
+      <div className={styles.logoStage}><Image src="/brand/primary-logo.png" alt="" width={520} height={173} priority className={styles.logo}/></div>
     </div>
-    <div className={styles.scene+' '+styles.sceneBrand+(phase!=='logo'?' '+styles.sceneOn:'')} aria-hidden={phase==='logo'}>
-      <div className={styles.brandStage}>
-        <div className={styles.brand}><span className={phase!=='logo'?styles.brandInner:''}>Alden Rovell</span></div>
-        <p className={phase!=='logo'?styles.brandSub:''}>The Curated Collection</p>
-      </div>
+    <div className={styles.sceneBrand} aria-hidden="true">
+      <div className={styles.brand}>{['Alden','Rovell'].map((word,i)=><span className={styles.word} key={word}>{word.split('').map((letter,j)=><span className={styles.brandInner} key={j} style={{animationDelay:(2.25+(i*5+j)*.045)+'s'}}>{letter}</span>)}</span>)}</div>
+      <p className={styles.brandSub}>The Curated Collection</p>
     </div>
-    <button type="button" ref={skipRef} className={styles.skip}>Skip intro</button>
+    <button type="button" ref={button} className={styles.skip} onClick={()=>dismiss.current()}>Skip intro</button>
   </div>;
 }
