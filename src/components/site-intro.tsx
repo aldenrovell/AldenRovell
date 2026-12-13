@@ -13,20 +13,21 @@ export function SiteIntro(){
     if(media.matches)return;
     try{if(sessionStorage.getItem(KEY)||localStorage.getItem('alden-rovell-motion-v1')==='off')return;}catch{}
     const previous=document.activeElement;
-    const overflow=document.body.style.overflow;
     let ended=false;
     let timer=0;
     const finish=()=>{
       if(ended)return;
       ended=true;
       window.clearTimeout(timer);
+      window.removeEventListener('keydown',key);
+      media.removeEventListener('change',motion);
       setActive(false);
+      if(previous instanceof HTMLElement && previous!==document.body)previous.focus({preventScroll:true});
       try{sessionStorage.setItem(KEY,'1');}catch{}
     };
     dismiss.current=finish;
     const key=(e:KeyboardEvent)=>{if(e.key==='Escape'){e.preventDefault();finish();}else if(e.key==='Tab'){e.preventDefault();button.current?.focus();}};
     const motion=()=>{if(media.matches)finish();};
-    document.body.style.overflow='hidden';
     setActive(true);
     timer=window.setTimeout(finish,4500);
     window.addEventListener('keydown',key);
@@ -35,18 +36,19 @@ export function SiteIntro(){
       window.clearTimeout(timer);
       window.removeEventListener('keydown',key);
       media.removeEventListener('change',motion);
-      document.body.style.overflow=overflow;
+
       dismiss.current=()=>{};
       if(previous instanceof HTMLElement && previous!==document.body)previous.focus({preventScroll:true});
     };
   },[]);
   useEffect(()=>{
     if(active){button.current?.focus({preventScroll:true});}
-    else{ /* Release scroll lock immediately after dismissal. */ }
   },[active]);
   useEffect(()=>{
     if(!active)return;
-    return ()=>{document.body.style.overflow='';};
+    const previousOverflow=document.body.style.overflow;
+    document.body.style.overflow='hidden';
+    return ()=>{document.body.style.overflow=previousOverflow;};
   },[active]);
   if(!active)return null;
   return <div className={styles.overlay} role="dialog" aria-modal="true" aria-label="Alden Rovell introduction">
