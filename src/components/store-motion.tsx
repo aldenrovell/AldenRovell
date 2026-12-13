@@ -5,6 +5,14 @@ import {usePathname} from 'next/navigation';
 
 const MOTION_STORAGE_KEY = 'alden-rovell-motion-v1';
 const REVEAL_SELECTORS = [
+  '.ar-d1-home .ar-d1-policies > div',
+  '.ar-d1-home .ar-luxe-section-heading',
+  '.ar-d1-home .ar-d1-category-card',
+  '.ar-d1-home .ar-luxe-coming-item',
+  '.ar-d1-home .ar-luxe-promise-band',
+  '.ar-d1-home .ar-luxe-story-copy',
+  '.ar-d1-home .ar-luxe-story-art',
+  '.ar-d1-home .ar-d1-faq > div:first-child',
   '.ar-category-section .ar-section-intro',
   '.ar-category-tile',
   '.ar-benefit-item',
