@@ -49,6 +49,19 @@ html[data-ar-motion="on"] .ar-d1-home .ar-faq-plus{transition:transform .3s ease
   outline-offset: 3px;
 }
 
+/* Let the mobile hero grow with the larger links instead of overlapping its image. */
+@media (max-width: 780px) {
+  .ar-d1-home .ar-d1-hero .ar-d1-hero-shell {
+    height: auto;
+    min-height: 0;
+    max-height: none;
+  }
+  .ar-d1-home .ar-d1-hero .ar-d1-hero-copy {
+    height: auto;
+    min-height: 0;
+  }
+}
+
 @media (max-width: 520px) {
   .ar-d1-home .ar-home-cta-group {
     display: grid;
