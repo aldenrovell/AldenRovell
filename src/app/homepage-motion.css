@@ -19,3 +19,75 @@ html[data-ar-motion="on"] .ar-d1-home .ar-faq-plus{transition:transform .3s ease
 .ar-d1-home .ar-d1-category-card:focus-visible{outline:2px solid var(--oxblood);outline-offset:4px}
 @keyframes arHomeEnter{from{opacity:0;translate:0 14px}to{opacity:1;translate:0 0}}
 @keyframes arHomeImage{from{opacity:.65;clip-path:inset(0 0 0 7%)}to{opacity:1;clip-path:inset(0)}}
+
+/* Only the two homepage hero links. Keep the existing button palette. */
+.ar-d1-home .ar-home-cta-group .ar-home-cta {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  box-sizing: border-box;
+  min-height: 58px;
+  max-width: 100%;
+  padding: 9px 15px 9px 10px;
+  gap: 10px;
+  font-size: .875rem;
+  line-height: 1.3;
+  text-align: left;
+  justify-content: flex-start;
+}
+.ar-home-cta-icon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: color-mix(in srgb, currentColor 13%, transparent);
+}
+.ar-home-cta-arrow { flex-shrink: 0; margin-inline-start: auto; }
+.ar-d1-home .ar-home-cta-group .ar-home-cta:focus-visible {
+  outline: 2px solid var(--oxblood, #811125);
+  outline-offset: 3px;
+}
+
+@media (max-width: 520px) {
+  .ar-d1-home .ar-home-cta-group {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    width: min(100%, 19rem);
+    gap: 10px;
+  }
+  .ar-d1-home .ar-home-cta-group .ar-home-cta {
+    width: 100%;
+    min-height: 54px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ar-home-cta::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background: linear-gradient(110deg, transparent 32%, #fff4 50%, transparent 68%);
+    transform: translateX(-110%);
+    transition: transform .55s ease;
+  }
+  .ar-home-cta-arrow { transition: transform .2s ease; }
+  @media (hover: hover) and (pointer: fine) {
+    .ar-home-cta:hover::before { transform: translateX(110%); }
+    .ar-home-cta.ar-d1-button:hover .ar-home-cta-arrow { transform: translate(2px, -2px); }
+    .ar-home-cta.ar-luxe-outline:hover .ar-home-cta-arrow { transform: translateY(2px); }
+  }
+  .ar-d1-home .ar-home-cta-group .ar-home-cta:active { transform: scale(.98); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ar-d1-home .ar-home-cta-group .ar-home-cta {
+    transition: none;
+  }
+  .ar-d1-home .ar-home-cta-group .ar-home-cta:hover,
+  .ar-d1-home .ar-home-cta-group .ar-home-cta:active {
+    transform: none;
+  }
+}

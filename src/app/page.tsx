@@ -1,7 +1,7 @@
 import type {Metadata} from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
-import {ArrowUpRight,Truck,RefreshCcw,CreditCard,Gift} from 'lucide-react';
+import {ArrowDown,ArrowUpRight,LayoutGrid,ShoppingBag,Truck,RefreshCcw,CreditCard,Gift} from 'lucide-react';
 import {getProducts} from '@/lib/store';
 import {FaqList} from '@/components/faq-list';
 import './homepage-motion.css';
@@ -36,7 +36,18 @@ export default async function Home(){
      <span className="ar-d1-eyebrow">THE ALDEN ROVELL COLLECTION</span>
      <h1>Luxury Finds<br/><em>for Every Style.</em></h1>
      <p>Explore our carefully selected jewellery, footwear, watches and everyday wellness essentials.</p>
-     <div className="ar-luxe-hero-actions"><Link href="/shop" className="ar-d1-button">Shop Collection <ArrowUpRight size={19}/></Link><Link href="#ar-collections" className="ar-luxe-outline">Explore Categories</Link></div>
+     <div className="ar-luxe-hero-actions ar-home-cta-group">
+      <Link href="/shop" className="ar-d1-button ar-home-cta">
+       <span className="ar-home-cta-icon"><ShoppingBag aria-hidden="true" size={23} strokeWidth={1.8}/></span>
+       <span>Shop Collection</span>
+       <ArrowUpRight className="ar-home-cta-arrow" aria-hidden="true" size={18}/>
+      </Link>
+      <Link href="#ar-collections" className="ar-luxe-outline ar-home-cta">
+       <span className="ar-home-cta-icon"><LayoutGrid aria-hidden="true" size={23} strokeWidth={1.8}/></span>
+       <span>Explore Categories</span>
+       <ArrowDown className="ar-home-cta-arrow" aria-hidden="true" size={18}/>
+      </Link>
+     </div>
      <span className="ar-d1-smallnote">ALDEN ROVELL · THE CURATED EDIT</span>
     </div>
     <div className="ar-d1-hero-stage" aria-label="The Alden Rovell collections">
