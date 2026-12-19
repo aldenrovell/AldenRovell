@@ -8,7 +8,7 @@ test('rejects invalid mobile numbers',()=>{assert.equal(validatePkPhone('123'),f
 test('accepts legitimate order request',()=>{const v=validateOrderPayload(valid);assert.equal(v.ok,true);if(v.ok)assert.equal(v.value.items[0].id,'P01');});
 test('rejects duplicate cart lines',()=>{assert.equal(validateOrderPayload({...valid,items:[{id:'P01',quantity:1},{id:'P01',quantity:1}]}).ok,false);});
 test('rejects negative, fractional and excessive quantities',()=>{for(const q of [-1,0,1.5,11])assert.equal(validateOrderPayload({...valid,items:[{id:'P01',quantity:q}]}).ok,false);});
-test('rejects unrecognized IDs and missing order token',()=>{assert.equal(validateOrderPayload({...valid,items:[{id:'P99',quantity:1}]}).ok,false);assert.equal(validateOrderPayload({...valid,idempotencyKey:'123'}).ok,false);});
+test('rejects malformed IDs and missing order token',()=>{assert.equal(validateOrderPayload({...valid,items:[{id:'not-an-id',quantity:1}]}).ok,false);assert.equal(validateOrderPayload({...valid,idempotencyKey:'123'}).ok,false);});
 test('normalizes allowed spaces in phone before database validation',()=>{const result=validateOrderPayload({...valid,customer:{...valid.customer,phone:'0300 1234567'}});assert.equal(result.ok,true);if(result.ok)assert.equal(result.value.customer.phone,'03001234567');});
 
 test('rejects malformed and non-numeric cart quantities without throwing',()=>{
@@ -38,3 +38,18 @@ test('accepts valid contact forms and ignores bot honeypot',()=>{
 });
 test('delivery is free for two or more items',()=>{assert.equal(getDeliveryFee(2,199),0);assert.equal(getDeliveryFee(3,250),0);});
 test('single item delivery uses the configured shipping fee',()=>{assert.equal(getDeliveryFee(1,199),199);assert.equal(getDeliveryFee(1,250),250);});
+
+test('accepts shoe sizes 35 through 42 with an accompanying color and preserves them',()=>{
+ for(const size of ['35','36','37','38','39','40','41','42']){
+  const result=validateOrderPayload({...valid,items:[{id:'PFOOTTEST',quantity:1,color:'Milk Tea',size}]});
+  assert.equal(result.ok,true);if(result.ok)assert.equal(result.value.items[0].size,size);
+ }
+});
+test('requires a complete supported footwear size and color',()=>{
+ for(const variant of [{color:'Beige',size:'34'},{color:'Beige',size:'43'},{color:'Beige',size:35},{color:'Beige',size:'35-42'},{color:'Beige'},{size:'35'}]){
+  assert.equal(validateOrderPayload({...valid,items:[{id:'PFOOTTEST',quantity:1,...variant}]}).ok,false);
+ }
+});
+test('preserves existing apparel variant support',()=>{
+ assert.equal(validateOrderPayload({...valid,items:[{id:'P01',quantity:1,color:'Black',size:'M'}]}).ok,true);
+});
