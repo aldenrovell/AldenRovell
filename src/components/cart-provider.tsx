@@ -1,8 +1,8 @@
 'use client';
-import {createContext,useContext,useEffect,useState,type ReactNode} from 'react';
+import {createContext,useContext,useEffect,useRef,useState,type ReactNode} from 'react';
 import {cartItemKey,type CartItem} from '@/lib/types';
 type Selection=Pick<CartItem,'color'|'size'>;
-type CartContextType={items:CartItem[];count:number;add:(id:string,quantity?:number,selection?:Selection)=>void;change:(line:CartItem,quantity:number)=>void;clear:()=>void};
+type CartContextType={items:CartItem[];count:number;showDeliveryCelebration:boolean;add:(id:string,quantity?:number,selection?:Selection)=>void;change:(line:CartItem,quantity:number)=>void;clear:()=>void};
 const Context=createContext<CartContextType|null>(null);
 const KEY='alden-rovell-cart-v1';
 export function CartProvider({children}:{children:ReactNode}){
@@ -17,12 +17,25 @@ export function CartProvider({children}:{children:ReactNode}){
   }
  }catch{}setReady(true);},[]);
  useEffect(()=>{if(ready)localStorage.setItem(KEY,JSON.stringify(items));},[items,ready]);
+ const count=items.reduce((total,item)=>total+item.quantity,0);
+ const qualifies=count>=2;
+ const earlierEligibility=useRef<boolean|undefined>(undefined);
+ const [showDeliveryCelebration,setShowDeliveryCelebration]=useState(false);
+ useEffect(()=>{
+  if(!ready)return;
+  const crossed=earlierEligibility.current===false&&qualifies;
+  earlierEligibility.current=qualifies;
+  setShowDeliveryCelebration(crossed);
+  if(!crossed)return;
+  const timer=window.setTimeout(()=>setShowDeliveryCelebration(false),3500);
+  return ()=>window.clearTimeout(timer);
+ },[qualifies,ready]);
  const change=(line:CartItem,quantity:number)=>setItems(old=>quantity<=0?old.filter(x=>cartItemKey(x)!==cartItemKey(line)):old.map(x=>cartItemKey(x)===cartItemKey(line)?{...x,quantity:Math.min(Math.max(1,quantity),10)}:x));
  const add=(id:string,quantity=1,selection?:Selection)=>setItems(old=>{
   const next:CartItem={id,quantity:Math.min(Math.max(1,quantity),10),...(selection?.color?{color:selection.color}:{}),...(selection?.size?{size:selection.size}:{})};
   const key=cartItemKey(next),match=old.find(x=>cartItemKey(x)===key);
   return match?old.map(x=>cartItemKey(x)===key?{...x,quantity:Math.min(10,x.quantity+next.quantity)}:x):[...old,next];
  });
- return <Context.Provider value={{items,count:items.reduce((n,p)=>n+p.quantity,0),add,change,clear:()=>setItems([])}}>{children}</Context.Provider>;
+ return <Context.Provider value={{items,count,showDeliveryCelebration,add,change,clear:()=>setItems([])}}>{children}</Context.Provider>;
 }
 export function useCart(){const ctx=useContext(Context);if(!ctx)throw new Error('CartProvider missing');return ctx;}

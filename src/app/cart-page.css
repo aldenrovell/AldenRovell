@@ -328,12 +328,12 @@
 .ar-public-main .ar-cart-page .ar-cart-delivery-track{
   display:grid;
   grid-template-columns:repeat(2,minmax(0,1fr));
-  gap:5px;
+  overflow:hidden;
+  border-radius:999px;
   margin-top:10px;
 }
 .ar-public-main .ar-cart-page .ar-cart-delivery-track span{
   height:4px;
-  border-radius:999px;
   background:#ead9ce;
   transition:background .25s;
 }
@@ -495,4 +495,29 @@
 }
 @media(prefers-reduced-motion:reduce){
   .ar-public-main .ar-cart-page :is(.cart-line,.qty-controls button,.remove-line,.btn,.back-shopping,.ar-cart-delivery-track span){transition:none!important}
+}
+
+.ar-public-main .ar-cart-page .ar-cart-delivery { position: relative; }
+.ar-public-main .ar-cart-page .ar-cart-delivery.is-unlocked { background: #fff5f5; border-color: #dfb8bf; }
+.ar-public-main .ar-cart-page .ar-cart-delivery-note { margin: 8px 0 0; color: #6d3942; font-size: .8rem; }
+.ar-cart-delivery-balloons { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; pointer-events: none; }
+.ar-cart-delivery-balloons span {
+  --drift: 6px;
+  position: absolute; bottom: -24px; right: 22%; opacity: 0; width: 13px; height: 17px;
+  border-radius: 48% 48% 50% 50%; background: #a00a25;
+  animation: ar-delivery-balloon-rise 1.35s ease-out both;
+}
+.ar-cart-delivery-balloons span::after {
+  content: ''; position: absolute; top: 100%; left: 50%; width: 1px; height: 7px; background: currentColor;
+}
+.ar-cart-delivery-balloons span:nth-child(2) { --drift: -10px; right: 16%; background: #d29d55; animation-delay: .13s; }
+.ar-cart-delivery-balloons span:nth-child(3) { --drift: 8px; right: 9%; background: #cb5570; animation-delay: .22s; }
+.ar-cart-delivery-balloons span:nth-child(4) { --drift: -6px; right: 29%; background: #ba6447; animation-delay: .28s; }
+.ar-cart-delivery-balloons span:nth-child(5) { right: 4%; background: #8d2242; animation-delay: .15s; }
+@keyframes ar-delivery-balloon-rise {
+  16% { opacity: .75; }
+  to { transform: translate(var(--drift), -118px); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ar-cart-delivery-balloons { display: none; }
 }

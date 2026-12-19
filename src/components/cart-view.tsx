@@ -15,13 +15,13 @@ import Link from 'next/link';
 import { AlertCircle, ArrowLeft, ArrowRight, Check, ShoppingBag, Trash2, Truck } from 'lucide-react';
 
 export function CartView({ products, settings }: { products: Product[]; settings: StoreSettings }) {
-  const { items, change } = useCart();
+  const { items, count, change, showDeliveryCelebration } = useCart();
   const lines = items.map((it) => ({ it, p: products.find((p) => p.id === it.id) }));
   const subtotal = lines.reduce((n, x) => n + (x.p?.pricePkr ?? 0) * x.it.quantity, 0);
   const eligible = itemsAvailable(items, products);
-  const count = items.reduce((n, x) => n + x.quantity, 0);
   const delivery = getDeliveryFee(count, settings.shippingFeePkr);
   const feeKnown = settings.codEnabled;
+  const freeDelivery = feeKnown && count >= 2 && delivery === 0;
 
   return (
     <div className="container standard-page ar-cart-page">
@@ -154,16 +154,25 @@ export function CartView({ products, settings }: { products: Product[]; settings
               <strong>{feeKnown ? formatPrice(subtotal + delivery) : 'To be confirmed'}</strong>
             </div>
 
-            <div className="ar-cart-delivery">
-              <div className="ar-cart-delivery-head">
-                {count >= 2 ? <Check size={16} /> : <Truck size={16} />}
-                <strong>{count >= 2 ? 'FREE delivery unlocked' : 'Add 1 more item to unlock FREE delivery.'}</strong>
+            {feeKnown && (
+              <div className={`ar-cart-delivery${freeDelivery ? ' is-unlocked' : ''}`}>
+                <div className="ar-cart-delivery-head" role="status" aria-atomic="true">
+                  {freeDelivery ? <Check size={16} aria-hidden="true" /> : <Truck size={16} aria-hidden="true" />}
+                  <strong>{freeDelivery ? 'Congratulations! Free delivery unlocked.' : 'Add 1 more item to unlock free delivery.'}</strong>
+                </div>
+                <div className="ar-cart-delivery-track" role="progressbar" aria-label="Free delivery progress"
+                  aria-valuemin={0} aria-valuemax={2} aria-valuenow={Math.min(count, 2)}>
+                  <span className={count >= 1 ? 'is-on' : ''} />
+                  <span className={freeDelivery ? 'is-on' : ''} />
+                </div>
+                {freeDelivery && <p className="ar-cart-delivery-note">Free delivery across Pakistan.</p>}
+                {freeDelivery && eligible && showDeliveryCelebration && (
+                  <div className="ar-cart-delivery-balloons" aria-hidden="true">
+                    <span /><span /><span /><span /><span />
+                  </div>
+                )}
               </div>
-              <div className="ar-cart-delivery-track" aria-hidden="true">
-                <span className={count >= 1 ? 'is-on' : ''} />
-                <span className={count >= 2 ? 'is-on' : ''} />
-              </div>
-            </div>
+            )}
 
             <p className="summary-notice">
               Send your order request now. Availability, delivery fee and Cash on Delivery terms will be confirmed
