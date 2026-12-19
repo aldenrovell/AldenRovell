@@ -1,5 +1,5 @@
 export function validatePkPhone(phone:string){return /^(?:\+92|0)3\d{9}$/.test(phone.replace(/[\s-]/g,''));}
-const orderSizes=new Set(['S','M','L','XL','XXL','XXXL','2XL','3XL','4XL','5XL','35','36','37','38','39','40','41','42']);
+const orderSizes=new Set(['S','M','L','XL','XXL','XXXL','2XL','3XL','4XL','5XL','7','8','9','10','35','36','37','38','39','40','41','42']);
 export function validateOrderPayload(input:unknown):{ok:true;value:{customer:{name:string;phone:string;city:string;province:string;address:string;notes:string};items:{id:string;quantity:number;color?:string;size?:string}[];idempotencyKey:string}}|{ok:false;message:string}{
  if(!input||typeof input!=='object')return{ok:false,message:'Invalid order.'};const x=input as Record<string,unknown>;const c=x.customer as Record<string,unknown>|null;if(!c||typeof c!=='object')return{ok:false,message:'Customer details required.'};
  const str=(v:unknown)=>typeof v==='string'?v.trim():'';const customer={name:str(c.name),phone:str(c.phone).replace(/[\s-]/g,''),city:str(c.city),province:str(c.province),address:str(c.address),notes:str(c.notes)};

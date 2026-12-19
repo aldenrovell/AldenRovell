@@ -53,3 +53,15 @@ test('requires a complete supported footwear size and color',()=>{
 test('preserves existing apparel variant support',()=>{
  assert.equal(validateOrderPayload({...valid,items:[{id:'P01',quantity:1,color:'Black',size:'M'}]}).ok,true);
 });
+
+test('accepts confirmed single-digit and two-digit footwear sizes as exact strings',()=>{
+ for(const size of ['7','8','9','10']){
+  const r=validateOrderPayload({...valid,items:[{id:'PFOOTTEST',quantity:1,color:'White',size}]});
+  assert.equal(r.ok,true);if(r.ok)assert.equal(r.value.items[0].size,size);
+ }
+});
+test('rejects unconfigured neighboring sizes and unpaired variant fields',()=>{
+ for(const line of [{size:'6',color:'White'},{size:'11',color:'White'},{size:'08',color:'White'},{size:8,color:'White'},{size:'8'}]){
+  assert.equal(validateOrderPayload({...valid,items:[{id:'PFOOTTEST',quantity:1,...line}]}).ok,false);
+ }
+});
