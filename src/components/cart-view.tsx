@@ -1,5 +1,6 @@
 'use client';
 
+import { useEffect, useRef, useState } from 'react';
 import { useCart } from './cart-provider';
 import type { Product, StoreSettings } from '@/lib/types';
 import {
@@ -12,16 +13,42 @@ import {
 } from '@/lib/types';
 import Image from 'next/image';
 import Link from 'next/link';
-import { AlertCircle, ArrowLeft, ArrowRight, Check, ShoppingBag, Trash2, Truck } from 'lucide-react';
+import { AlertCircle, ArrowLeft, ArrowRight, ShoppingBag, Trash2, Truck } from 'lucide-react';
 
 export function CartView({ products, settings }: { products: Product[]; settings: StoreSettings }) {
-  const { items, count, change, showDeliveryCelebration } = useCart();
+  const { items, count, change, deliveryCelebrationPending, takeDeliveryCelebration } = useCart();
   const lines = items.map((it) => ({ it, p: products.find((p) => p.id === it.id) }));
   const subtotal = lines.reduce((n, x) => n + (x.p?.pricePkr ?? 0) * x.it.quantity, 0);
   const eligible = itemsAvailable(items, products);
   const delivery = getDeliveryFee(count, settings.shippingFeePkr);
   const feeKnown = settings.codEnabled;
   const freeDelivery = feeKnown && count >= 2 && delivery === 0;
+
+  const deliveryBanner = useRef<HTMLDivElement>(null);
+  const [celebrating, setCelebrating] = useState(false);
+  useEffect(() => {
+    const banner = deliveryBanner.current;
+    if (!banner || !eligible || !freeDelivery || !deliveryCelebrationPending) return;
+    const play = () => {
+      if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) setCelebrating(true);
+      takeDeliveryCelebration();
+    };
+    if (!('IntersectionObserver' in window)) { play(); return; }
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting || entry.intersectionRatio < 0.5) return;
+      observer.disconnect();
+      play();
+    }, { threshold: 0.5 });
+    observer.observe(banner);
+    return () => observer.disconnect();
+  }, [eligible, freeDelivery, deliveryCelebrationPending, takeDeliveryCelebration]);
+
+  useEffect(() => {
+    if (!freeDelivery || !eligible) { setCelebrating(false); return; }
+    if (!celebrating) return;
+    const timer = window.setTimeout(() => setCelebrating(false), 3200);
+    return () => window.clearTimeout(timer);
+  }, [freeDelivery, eligible, celebrating]);
 
   return (
     <div className="container standard-page ar-cart-page">
@@ -155,9 +182,9 @@ export function CartView({ products, settings }: { products: Product[]; settings
             </div>
 
             {feeKnown && (
-              <div className={`ar-cart-delivery${freeDelivery ? ' is-unlocked' : ''}`}>
+              <div ref={deliveryBanner} className={`ar-cart-delivery${freeDelivery ? ' is-unlocked' : ''}`}>
                 <div className="ar-cart-delivery-head" role="status" aria-atomic="true">
-                  {freeDelivery ? <Check size={16} aria-hidden="true" /> : <Truck size={16} aria-hidden="true" />}
+                  {freeDelivery ? <span className="ar-cart-delivery-celebration-icon" aria-hidden="true">🎈</span> : <Truck size={16} aria-hidden="true" />}
                   <strong>{freeDelivery ? 'Congratulations! Free delivery unlocked.' : 'Add 1 more item to unlock free delivery.'}</strong>
                 </div>
                 <div className="ar-cart-delivery-track" role="progressbar" aria-label="Free delivery progress"
@@ -166,7 +193,7 @@ export function CartView({ products, settings }: { products: Product[]; settings
                   <span className={freeDelivery ? 'is-on' : ''} />
                 </div>
                 {freeDelivery && <p className="ar-cart-delivery-note">Free delivery across Pakistan.</p>}
-                {freeDelivery && eligible && showDeliveryCelebration && (
+                {freeDelivery && eligible && celebrating && (
                   <div className="ar-cart-delivery-balloons" aria-hidden="true">
                     <span /><span /><span /><span /><span />
                   </div>
