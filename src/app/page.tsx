@@ -40,7 +40,11 @@ export default async function Home(){
      <span className="ar-d1-smallnote">ALDEN ROVELL · THE CURATED EDIT</span>
     </div>
     <div className="ar-ring-hero-stage">
-     <Image src="/products/p03/p03-02-alternate.webp" alt="Silver-tone ring with two heart details" width={1050} height={1050} unoptimized priority className="ar-ring-hero-art"/>
+     <div className="ar-ring-hero-frame">
+      <Image src="/products/p03/p03-02-alternate.webp" alt="Silver-tone ring with two heart details" width={1050} height={1050} unoptimized priority className="ar-ring-hero-art"/>
+      <span className="ar-ring-glint ar-ring-glint-heart" aria-hidden="true"/>
+      <span className="ar-ring-glint ar-ring-glint-band" aria-hidden="true"/>
+     </div>
     </div>
    </div>
   </section>

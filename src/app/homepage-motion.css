@@ -31,8 +31,9 @@ html[data-ar-motion="on"] .ar-d1-home .ar-faq-plus{transition:transform .3s ease
   padding:clamp(12px, 2vw, 28px);
   background:#f7f7f5;box-shadow:inset -8px 0 #80060b;
 }
+.ar-ring-hero-frame {position:relative;width:min(100%, 430px)}
 .ar-ring-hero .ar-ring-hero-art {
-  display:block;width:min(100%, 430px);height:auto;aspect-ratio:1;
+  display:block;width:100%;height:auto;aspect-ratio:1;
   object-fit:contain;
 }
 @media(max-width:780px) {
@@ -45,3 +46,24 @@ html[data-ar-motion="on"] .ar-d1-home .ar-faq-plus{transition:transform .3s ease
   .ar-ring-hero .ar-luxe-hero-actions {animation:arRingHeroFade .38s .08s ease-out both}
 }
 @keyframes arRingHeroFade {from{opacity:0}to{opacity:1}}
+
+/* Two small glints, one pass only. The photo itself never moves. */
+.ar-ring-glint {
+  display:none;position:absolute;width:clamp(20px,7%,31px);aspect-ratio:1;
+  pointer-events:none;opacity:0;translate:-50% -50%;
+  filter:drop-shadow(0 0 1px #80060b77);
+}
+.ar-ring-glint::before {
+  content:'';display:block;width:100%;height:100%;background:#fffdf9;
+  clip-path:polygon(50% 0,58% 41%,100% 50%,58% 59%,50% 100%,42% 59%,0 50%,42% 41%);
+}
+.ar-ring-glint-heart {left:55%;top:40%}
+.ar-ring-glint-band {left:80%;top:25%}
+@media(prefers-reduced-motion:no-preference) {
+  .ar-ring-glint {display:block;animation:arRingGlint .7s ease-in-out .45s 1 both}
+  .ar-ring-glint-band {animation-delay:1.22s}
+}
+@keyframes arRingGlint {
+  0%,100% {opacity:0;scale:.28;rotate:-15deg}
+  45% {opacity:1;scale:1;rotate:6deg}
+}
