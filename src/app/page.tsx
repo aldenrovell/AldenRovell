@@ -41,7 +41,11 @@ export default async function Home(){
     </div>
     <div className="ar-ring-hero-stage">
      <div className="ar-ring-hero-frame">
-      <Image src="/products/p03/p03-02-alternate.webp" alt="Silver-tone ring with two heart details" width={1050} height={1050} unoptimized priority className="ar-ring-hero-art"/>
+      <picture className="block">
+       <source media="(min-width: 781px) and (min-resolution: 2dppx)" srcSet="/collection-covers/heart-ring-3840.webp" type="image/webp"/>
+       <source media="(min-width: 781px)" srcSet="/collection-covers/heart-ring-1920.webp" type="image/webp"/>
+       <Image src="/products/p03/p03-02-alternate.webp" alt="Silver-tone ring with two heart details" width={1050} height={1050} unoptimized loading="eager" fetchPriority="high" className="ar-ring-hero-art"/>
+      </picture>
       <span className="ar-ring-glint ar-ring-glint-heart" aria-hidden="true"/>
       <span className="ar-ring-glint ar-ring-glint-band" aria-hidden="true"/>
      </div>
