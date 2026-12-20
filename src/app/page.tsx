@@ -34,7 +34,7 @@ function getFeaturedSlides(products:Product[]):FeaturedSlide[]{
    const product=products.find(p=>p.slug===f.slug&&canPurchase(p));
    const image=product?.images[0];
    if(!image&&!preview)return [];
-   return [{title:f.title,description:f.description,href:'/product/'+f.slug,image:image?.src??f.previewImage,alt:image?.alt??f.alt}];
+   return [{title:f.title,description:f.description,href:(image?'':SITE_URL)+'/product/'+f.slug,image:image?.src??f.previewImage,alt:image?.alt??f.alt}];
  });
 }
 export default async function Home(){
