@@ -30,18 +30,17 @@ export default async function Home(){
  return <div className="ar-d1-home">
   <SiteIntro/>
   <script type="application/ld+json" dangerouslySetInnerHTML={{__html:serializeJsonLd(homeStructuredData)}}/>
-  <section className="ar-d1-hero" aria-label="Alden Rovell curated collection">
+  <section className="ar-d1-hero ar-ring-hero" aria-label="Alden Rovell curated collection">
    <div className="ar-d1-hero-shell">
     <div className="ar-d1-hero-copy">
      <span className="ar-d1-eyebrow">THE ALDEN ROVELL COLLECTION</span>
-     <h1>Luxury Finds<br/><em>for Every Style.</em></h1>
+     <h1>Elegance in<br/><em>the Details.</em></h1>
      <p>Explore our carefully selected jewellery, footwear, watches and everyday wellness essentials.</p>
      <div className="ar-luxe-hero-actions"><Link href="/shop" className="ar-d1-button">Shop Collection <ArrowUpRight size={19}/></Link><Link href="#ar-collections" className="ar-luxe-outline">Explore Categories</Link></div>
      <span className="ar-d1-smallnote">ALDEN ROVELL · THE CURATED EDIT</span>
     </div>
-    <div className="ar-d1-hero-stage" aria-label="The Alden Rovell collections">
-     <Image src="/collection-covers/collections-hero.webp" alt="Alden Rovell jewellery, footwear, watches and wellness collection" fill unoptimized priority sizes="(max-width:780px) 100vw, 58vw" className="ar-luxe-hero-art"/>
-     <Image src="/collection-covers/womens-watches.webp" alt="Women's Watches luxury collection" fill unoptimized priority sizes="(max-width:780px) 55vw, 1px" className="ar-luxe-mobile-watch-art"/>
+    <div className="ar-ring-hero-stage">
+     <Image src="/products/p03/p03-02-alternate.webp" alt="Silver-tone ring with two heart details" width={1050} height={1050} unoptimized priority className="ar-ring-hero-art"/>
     </div>
    </div>
   </section>
