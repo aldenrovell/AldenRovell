@@ -218,8 +218,10 @@ export function ShopExplorer({products,settings}:{products:Product[];settings:St
     <p>Jewellery, footwear, watches and wellness essentials — curated for everyday elegance.</p>
     <span className="ar-luxe-collections-note">{products.length} {products.length===1?'PRODUCT':'PRODUCTS'} <span aria-hidden="true">✦</span> DELIVERED ACROSS PAKISTAN</span>
    </div>
-   <div className="ar-luxe-collections-visual">
-    <Image src="/collection-covers/collections-hero.webp" fill priority unoptimized className="ar-luxe-collections-photo" alt="Alden Rovell curated collection" sizes="(max-width:780px) 100vw, 55vw"/>
+   <div className="ar-luxe-collections-visual ar-catalog-banner">
+    <div className="ar-catalog-banner-panel"><Image src="/products/catalog-chocolate-v1/p2e18917eb8b3-01.webp" fill unoptimized fetchPriority="high" loading="eager" sizes="(max-width:780px) 32vw, 18vw" alt="White textured flat slides"/></div>
+    <div className="ar-catalog-banner-panel"><Image src="/products/catalog-chocolate-v1/p02-01.webp" fill unoptimized loading="eager" sizes="(max-width:780px) 32vw, 18vw" alt="Two silver-tone cross-wrap rings"/></div>
+    <div className="ar-catalog-banner-panel"><Image src="/products/catalog-chocolate-v1/p8d5b6cf779d1-01.webp" fill unoptimized loading="eager" sizes="(max-width:780px) 32vw, 18vw" alt="Black and gold handheld massage gun"/></div>
    </div>
   </section>
   <section className="ar-d1-width ar-d1-policies ar-shop-policies" aria-label="Delivery, returns and checkout information">
