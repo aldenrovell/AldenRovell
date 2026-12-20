@@ -60,8 +60,10 @@ html[data-ar-motion="on"] .ar-d1-home .ar-faq-plus{transition:transform .3s ease
 .ar-ring-glint-heart {left:55%;top:40%}
 .ar-ring-glint-band {left:80%;top:25%}
 @media(prefers-reduced-motion:no-preference) {
-  .ar-ring-glint {display:block;animation:arRingGlint .7s ease-in-out .45s 1 both}
-  .ar-ring-glint-band {animation-delay:1.22s}
+  html:not([data-ar-motion="off"]) .ar-d1-home:has(> [data-ar-intro-finished]) .ar-ring-glint {
+    display:block;animation:arRingGlint .7s ease-in-out .45s 1 both;
+  }
+  html:not([data-ar-motion="off"]) .ar-d1-home:has(> [data-ar-intro-finished]) .ar-ring-glint-band {animation-delay:1.22s}
 }
 @keyframes arRingGlint {
   0%,100% {opacity:0;scale:.28;rotate:-15deg}

@@ -6,9 +6,11 @@ import styles from './site-intro.module.css';
 const KEY='alden-rovell-intro-v2';
 export function SiteIntro(){
   const [active,setActive]=useState(false);
+  const [initialized,setInitialized]=useState(false);
   const dismiss=useRef<()=>void>(()=>{});
   const button=useRef<HTMLButtonElement>(null);
   useEffect(()=>{
+    setInitialized(true);
     const media=window.matchMedia('(prefers-reduced-motion: reduce)');
     if(media.matches)return;
     try{if(sessionStorage.getItem(KEY)||localStorage.getItem('alden-rovell-motion-v1')==='off')return;}catch{}
@@ -50,7 +52,7 @@ export function SiteIntro(){
     document.body.style.overflow='hidden';
     return ()=>{document.body.style.overflow=previousOverflow;};
   },[active]);
-  if(!active)return null;
+  if(!active)return initialized ? <span hidden data-ar-intro-finished/> : null;
   return <div className={styles.overlay} role="dialog" aria-modal="true" aria-label="Alden Rovell introduction">
     <div className={styles.backdrop} aria-hidden="true"/>
     <div className={styles.frame} aria-hidden="true"/>
