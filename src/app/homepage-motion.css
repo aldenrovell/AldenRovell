@@ -69,3 +69,24 @@ html[data-ar-motion="on"] .ar-d1-home .ar-faq-plus{transition:transform .3s ease
   0%,100% {opacity:0;scale:.28;rotate:-15deg}
   45% {opacity:1;scale:1;rotate:6deg}
 }
+
+/* All featured-product frames keep their dimensions; only the contents fade. */
+.ar-featured-frame {aspect-ratio:1;overflow:hidden}
+.ar-featured-art {object-fit:contain;object-position:center}
+.ar-featured-stage {touch-action:pan-y}
+.ar-public-main .ar-featured-hero .ar-d1-hero-copy h1 {
+  color:#80060b;font-size:clamp(36px,4.3vw,62px)!important;
+}
+.ar-featured-controls {display:flex;align-items:center;gap:.55rem;margin-top:1.2rem;color:#80060b}
+.ar-featured-controls button {
+  display:grid;place-items:center;width:44px;height:44px;border-radius:50%;
+  border:1px solid #80060b60;color:inherit;background:#fbfaf8;
+}
+.ar-featured-controls button:focus-visible {outline:2px solid #80060b;outline-offset:3px}
+.ar-featured-controls span {min-width:2.25rem;text-align:center;font-variant-numeric:tabular-nums}
+.ar-public-main .ar-featured-hero .ar-d1-hero-copy h1 {animation:none}
+@media (prefers-reduced-motion:no-preference) {
+  html:not([data-ar-motion="off"]) .ar-featured-hero :is(.ar-featured-frame,.ar-featured-words)[data-enter="true"] {
+    animation:arRingHeroFade .36s ease-out both;
+  }
+}

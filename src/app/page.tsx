@@ -6,8 +6,9 @@ import {getProducts} from '@/lib/store';
 import {FaqList} from '@/components/faq-list';
 import './homepage-motion.css';
 import {SiteIntro} from '@/components/site-intro';
+import {FeaturedHero,type FeaturedSlide} from '@/components/featured-hero';
 import {SITE_URL,SITE_DESCRIPTION,homeStructuredData,serializeJsonLd} from '@/lib/seo';
-import {type Product} from '@/lib/types';
+import {canPurchase,type Product} from '@/lib/types';
 export const dynamic='force-dynamic';
 export const metadata:Metadata={title:{absolute:'Alden Rovell | Curated Jewellery, Footwear & Massagers in Pakistan'},description:SITE_DESCRIPTION,alternates:{canonical:SITE_URL+'/'},openGraph:{title:'Alden Rovell | The Curated Collection',description:SITE_DESCRIPTION,url:SITE_URL+'/',images:[{url:SITE_URL+'/brand/landscape-cover.png',alt:'Alden Rovell'}]}};
 type Cat={name:string;label:string;description:string;kind:'existing'|'planned';cover:string;audience?:'men'|'women'};
@@ -22,15 +23,30 @@ const collections:Cat[]=[
 {name:"Women's T-Shirts",label:"Women's T-Shirts",description:'Shop our T-shirts',kind:'existing',cover:'womens-tshirts'}
 ];
 const category=(p:Product)=>p.category.split('/')[0].trim();
+const featuredProducts=[
+ {slug:'meowmeow-slippers',title:'MeowMeow Slippers',description:'Plush open-toe slippers for days at home.',alt:'Cream plush open-toe slippers',previewImage:'https://vgwrvdgenovgegejsxbv.supabase.co/storage/v1/object/public/product-images/pmeowmeow/27fd9acd-9f38-4ac7-9d75-0264c2b99e66.webp'},
+ {slug:'mens-couple-watch-red-green-champagne',title:'Couple Watch',description:'Explore the three dial colours in our couple-style watch collection.',alt:'Couple-style watches',previewImage:'https://vgwrvdgenovgegejsxbv.supabase.co/storage/v1/object/public/product-images/pcouplewatch26/56161d74-a610-49af-a611-9e31ffbfdc56.png'},
+ {slug:'golden-heart-wings-pendant-necklace',title:'Heart & Wings Necklace',description:'A heart-and-wings pendant from the jewellery collection.',alt:'Golden heart and wings pendant necklace',previewImage:'https://vgwrvdgenovgegejsxbv.supabase.co/storage/v1/object/public/product-images/p07/147f3085-9b3e-441f-90a4-371673428412.png'}
+] as const;
+function getFeaturedSlides(products:Product[]):FeaturedSlide[]{
+ const preview=process.env.VERCEL_ENV==='preview';
+ return featuredProducts.flatMap(f=>{
+   const product=products.find(p=>p.slug===f.slug&&canPurchase(p));
+   const image=product?.images[0];
+   if(!image&&!preview)return [];
+   return [{title:f.title,description:f.description,href:'/product/'+f.slug,image:image?.src??f.previewImage,alt:image?.alt??f.alt}];
+ });
+}
 export default async function Home(){
  const all=await getProducts();
  const products=all.filter(p=>p.published&&!('is_archived' in p&&p.is_archived)).filter(p=>p.images[0]?.src);
  const availableCollections=collections.filter(c=>c.kind==='existing'||products.some(p=>category(p)===c.name));
  const upcomingCollections=collections.filter(c=>!availableCollections.includes(c));
+ const featured=getFeaturedSlides(products);
  return <div className="ar-d1-home">
   <SiteIntro/>
   <script type="application/ld+json" dangerouslySetInnerHTML={{__html:serializeJsonLd(homeStructuredData)}}/>
-  <section className="ar-d1-hero ar-ring-hero" aria-label="Alden Rovell curated collection">
+  {featured.length ? <FeaturedHero slides={featured}/> : <section className="ar-d1-hero ar-ring-hero" aria-label="Alden Rovell curated collection">
    <div className="ar-d1-hero-shell">
     <div className="ar-d1-hero-copy">
      <span className="ar-d1-eyebrow">THE ALDEN ROVELL COLLECTION</span>
@@ -51,7 +67,7 @@ export default async function Home(){
      </div>
     </div>
    </div>
-  </section>
+  </section>}
   <section className="ar-d1-width ar-d1-policies" aria-label="Store policies">
    <div><Truck/><p><strong>1 Item Delivery <b>Rs. 199</b></strong><small>Across Pakistan</small></p></div>
    <div><Truck/><p><strong>2+ Items <b>Free Delivery</b></strong><small>Across Pakistan</small></p></div>
