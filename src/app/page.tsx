@@ -23,10 +23,10 @@ const collections:Cat[]=[
 {name:"Women's T-Shirts",label:"Women's T-Shirts",description:'Shop our T-shirts',kind:'existing',cover:'womens-tshirts'}
 ];
 const category=(p:Product)=>p.category.split('/')[0].trim();
-const featuredProducts=[
+const featuredProducts:readonly {slug:string;title:string;description:string;alt:string;previewImage:string;heroImage?:string}[]=[
  {slug:'meowmeow-slippers',title:'MeowMeow Slippers',description:'Plush open-toe slippers for days at home.',alt:'Cream plush open-toe slippers',previewImage:'https://vgwrvdgenovgegejsxbv.supabase.co/storage/v1/object/public/product-images/pmeowmeow/27fd9acd-9f38-4ac7-9d75-0264c2b99e66.webp'},
- {slug:'mens-couple-watch-red-green-champagne',title:'Couple Watch',description:'Explore the three dial colours in our couple-style watch collection.',alt:'Couple-style watches',previewImage:'https://vgwrvdgenovgegejsxbv.supabase.co/storage/v1/object/public/product-images/pcouplewatch26/56161d74-a610-49af-a611-9e31ffbfdc56.png'},
- {slug:'golden-heart-wings-pendant-necklace',title:'Heart & Wings Necklace',description:'A heart-and-wings pendant from the jewellery collection.',alt:'Golden heart and wings pendant necklace',previewImage:'https://vgwrvdgenovgegejsxbv.supabase.co/storage/v1/object/public/product-images/p07/147f3085-9b3e-441f-90a4-371673428412.png'}
+ {slug:'mens-couple-watch-red-green-champagne',title:'Couple Watch',description:'Explore the three dial colours in our couple-style watch collection.',alt:'Two silver-tone watches with green dials on a chocolate background',heroImage:'/collection-covers/hero-couple-watch-chocolate.webp',previewImage:'https://vgwrvdgenovgegejsxbv.supabase.co/storage/v1/object/public/product-images/pcouplewatch26/56161d74-a610-49af-a611-9e31ffbfdc56.png'},
+ {slug:'golden-heart-wings-pendant-necklace',title:'Heart & Wings Necklace',description:'A heart-and-wings pendant from the jewellery collection.',alt:'Golden heart and wings pendant necklace on a chocolate background',heroImage:'/collection-covers/hero-heart-necklace-chocolate.webp',previewImage:'https://vgwrvdgenovgegejsxbv.supabase.co/storage/v1/object/public/product-images/p07/147f3085-9b3e-441f-90a4-371673428412.png'}
 ] as const;
 function getFeaturedSlides(products:Product[]):FeaturedSlide[]{
  const preview=process.env.VERCEL_ENV==='preview';
@@ -34,7 +34,7 @@ function getFeaturedSlides(products:Product[]):FeaturedSlide[]{
    const product=products.find(p=>p.slug===f.slug&&canPurchase(p));
    const image=product?.images[0];
    if(!image&&!preview)return [];
-   return [{title:f.title,description:f.description,href:(image?'':SITE_URL)+'/product/'+f.slug,image:image?.src??f.previewImage,alt:image?.alt??f.alt}];
+   return [{title:f.title,description:f.description,href:(image?'':SITE_URL)+'/product/'+f.slug,image:f.heroImage??image?.src??f.previewImage,alt:f.heroImage?f.alt:(image?.alt??f.alt)}];
  });
 }
 export default async function Home(){
