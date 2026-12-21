@@ -1,0 +1,34 @@
+.launcher {
+  position: fixed;
+  right: max(14px, env(safe-area-inset-right));
+  bottom: calc(14px + env(safe-area-inset-bottom));
+  z-index: 32;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: 52px;
+  height: 52px;
+  border: 1px solid #095f46;
+  border-radius: 50%;
+  color: #fff;
+  background: #087b56;
+  box-shadow: 0 5px 16px #123d2b46;
+  text-decoration: none;
+}
+.launcher:hover { background: #096448; color: #fff; }
+.launcher:focus-visible { outline: 3px solid #172e27; outline-offset: 3px; }
+.icon { position: relative; display: grid; place-items: center; }
+.icon > svg:last-child {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  transform: translate(0, -1px);
+}
+@media (max-width: 780px) {
+  :global(body:has(.ar-sticky-buy-bar)) .launcher {
+    bottom: calc(84px + env(safe-area-inset-bottom));
+  }
+}
+@media (min-width: 781px) {
+  .launcher { right: 22px; bottom: 22px; width: 56px; height: 56px; }
+}
