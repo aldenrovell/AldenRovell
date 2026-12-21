@@ -19,7 +19,8 @@ const collections:Cat[]=[
 {name:"Men's Watches",label:"Men's Watches",description:'Launching soon',kind:'planned',cover:'/collection-covers/hero-couple-watch-chocolate.webp'},
 {name:"Women's Watches",label:"Women's Watches",description:'Launching soon',kind:'planned',cover:'/collection-covers/chocolate-v2/womens-watches.webp'},
 {name:"Men's T-Shirts",label:"Men's T-Shirts",description:'Everyday streetwear',kind:'planned',cover:'/collection-covers/chocolate-v2/mens-tshirts.webp'},
-{name:"Women's T-Shirts",label:"Women's T-Shirts",description:'Shop our T-shirts',kind:'existing',cover:'/collection-covers/chocolate-v2/womens-tshirts.webp'}
+{name:"Women's T-Shirts",label:"Women's T-Shirts",description:'Shop our T-shirts',kind:'existing',cover:'/collection-covers/chocolate-v2/womens-tshirts.webp'},
+{name:"Women's Sweaters",label:"Women's Sweaters",description:'Explore the sweater collection',kind:'existing',cover:'https://vgwrvdgenovgegejsxbv.supabase.co/storage/v1/object/public/product-images/pgreyvneck26/39d4ecc5-4f5f-4bff-85f0-102b2e1d3ca0.webp'}
 ];
 const category=(p:Product)=>p.category.split('/')[0].trim();
 const featuredProducts:readonly {slug:string;title:string;description:string;alt:string;previewImage:string;heroImage?:string}[]=[
