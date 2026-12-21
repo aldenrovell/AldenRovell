@@ -5,7 +5,6 @@ import {ArrowUpRight,Truck,RefreshCcw,CreditCard,Gift} from 'lucide-react';
 import {getProducts} from '@/lib/store';
 import {FaqList} from '@/components/faq-list';
 import './homepage-motion.css';
-import {SiteIntro} from '@/components/site-intro';
 import {FeaturedHero,type FeaturedSlide} from '@/components/featured-hero';
 import {SITE_URL,SITE_DESCRIPTION,homeStructuredData,serializeJsonLd} from '@/lib/seo';
 import {canPurchase,type Product} from '@/lib/types';
@@ -44,7 +43,7 @@ export default async function Home(){
  const upcomingCollections=collections.filter(c=>!availableCollections.includes(c));
  const featured=getFeaturedSlides(products);
  return <div className="ar-d1-home">
-  <SiteIntro/>
+  <span hidden data-ar-intro-finished/>
   <script type="application/ld+json" dangerouslySetInnerHTML={{__html:serializeJsonLd(homeStructuredData)}}/>
   {featured.length ? <FeaturedHero slides={featured}/> : <section className="ar-d1-hero ar-ring-hero" aria-label="Alden Rovell curated collection">
    <div className="ar-d1-hero-shell">
