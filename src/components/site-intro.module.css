@@ -1,32 +1,34 @@
-.overlay{position:fixed;inset:0;z-index:200;overflow:hidden;isolation:isolate;background:var(--paper,#fbfaf8);color:var(--ink,#181717);animation:exit 4.5s cubic-bezier(.76,0,.24,1) both}
-.backdrop{position:absolute;inset:-20%;background:radial-gradient(ellipse at 50% 48%,var(--paper,#fbfaf8) 12%,transparent 64%),linear-gradient(125deg,var(--cream,#f3f1ee) 12%,var(--paper,#fbfaf8) 45%,var(--line,#e8e4df) 100%);animation:camera 4.5s cubic-bezier(.2,.7,.2,1) both}
-.backdrop:after{content:'';position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,var(--paper,#fbfaf8) 50%,transparent 70%);opacity:.8;animation:light 2.8s ease-in-out both}
-.frame{position:absolute;inset:clamp(18px,4vw,56px);border:1px solid var(--oxblood,#80060B);opacity:.22;animation:frame 4.5s ease both}
-.frame:before,.frame:after{content:'';position:absolute;left:50%;width:56px;height:1px;background:var(--oxblood,#80060B);transform:translateX(-50%)}
-.frame:before{top:-1px}.frame:after{bottom:-1px}
-.scene,.sceneBrand{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
-.scene{animation:logoScene 4.5s both}
-.logoHalo{position:absolute;width:min(90vw,760px);aspect-ratio:1;background:radial-gradient(closest-side,var(--paper,#fbfaf8),transparent);animation:camera 3s ease-out both}
-.logoStage{position:relative;overflow:hidden;perspective:1000px;animation:aperture 1.65s cubic-bezier(.22,1,.36,1) both}
-.logo{display:block;width:min(58vw,520px);height:auto;animation:logoIn 1.8s cubic-bezier(.22,1,.36,1) both}
-.sceneBrand{flex-direction:column;gap:24px;text-align:center;padding:0 8vw;animation:brandScene 4.5s both}
-.brand{display:flex;justify-content:center;gap:.25em;font-family:'Playfair Display',Georgia,serif;font-weight:500;font-size:clamp(36px,7vw,90px);letter-spacing:-.045em;line-height:1.15;color:var(--ink,#181717)}
-.word{display:inline-flex;overflow:hidden;padding-bottom:.12em}
-.brandInner{display:inline-block;animation:letter .8s cubic-bezier(.22,1,.36,1) both}
-.brandSub{font-family:'Poppins',sans-serif;font-size:clamp(9px,1.2vw,12px);font-weight:600;letter-spacing:.32em;text-transform:uppercase;color:var(--oxblood,#80060B);margin:0;animation:subtitle .8s 2.85s both}
-.brandSub:before{content:'';display:block;width:48px;height:1px;margin:0 auto 18px;background:currentColor;animation:rule .7s 2.85s both}
-.skip{position:absolute;right:clamp(24px,5vw,72px);bottom:clamp(24px,5vw,72px);z-index:5;background:var(--paper,#fbfaf8);color:var(--ink,#181717);border:1px solid var(--line,#e8e4df);border-radius:999px;padding:11px 18px;font:600 10px 'Poppins',sans-serif;letter-spacing:.14em;text-transform:uppercase;cursor:pointer}
-.skip:focus-visible{outline:2px solid var(--oxblood,#80060B);outline-offset:4px}
-@keyframes camera{from{transform:scale(1.13) translateX(-2%)}to{transform:scale(1) translateX(2%)}}
-@keyframes light{from{transform:translateX(-85%)}to{transform:translateX(85%)}}
-@keyframes frame{0%{clip-path:inset(0 50%);opacity:0}25%,82%{clip-path:inset(0);opacity:.22}100%{opacity:0}}
-@keyframes aperture{from{clip-path:inset(48% 0)}to{clip-path:inset(0)}}
-@keyframes logoIn{from{opacity:0;transform:rotateX(18deg) scale(1.2)}to{opacity:1;transform:rotateX(0) scale(1)}}
-@keyframes logoScene{0%,38%{opacity:1;transform:scale(1)}53%,100%{opacity:0;transform:scale(1.07)}}
-@keyframes brandScene{0%,43%{opacity:0}55%,100%{opacity:1}}
-@keyframes letter{from{transform:translateY(110%) rotate(5deg);opacity:0}to{transform:translateY(0) rotate(0);opacity:1}}
-@keyframes subtitle{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
-@keyframes rule{from{transform:scaleX(0)}to{transform:scaleX(1)}}
-@keyframes exit{0%,84%{clip-path:inset(0);opacity:1}100%{clip-path:inset(0 0 100% 0);opacity:1}}
-@media(max-width:780px){.logo{width:min(76vw,420px)}.sceneBrand{gap:16px}.brand{font-size:clamp(32px,9vw,60px)}.brandSub{letter-spacing:.23em}}
-@media(prefers-reduced-motion:reduce){.overlay{display:none!important}}
+.overlay {
+  position:fixed;
+  inset:0;
+  z-index:200;
+  display:grid;
+  place-items:center;
+  background:#fbfaf8;
+  color:#181717;
+  animation:introExit 1300ms ease-out both;
+}
+.logo {
+  display:block;
+  width:clamp(190px, 54vw, 450px);
+  max-width:calc(100vw - 48px);
+  height:auto;
+  animation:logoReveal 380ms cubic-bezier(.2,.7,.2,1) both;
+}
+.skip {
+  position:absolute;
+  right:max(19px, env(safe-area-inset-right));
+  bottom:max(19px, env(safe-area-inset-bottom));
+  min-height:44px;
+  padding:0 16px;
+  border:1px solid #80060b50;
+  border-radius:999px;
+  background:#fbfaf8;
+  color:#80060b;
+  font-size:13px;
+  font-weight:650;
+}
+.skip:focus-visible{outline:2px solid #80060b;outline-offset:3px}
+@keyframes logoReveal{from{opacity:0}to{opacity:1}}
+@keyframes introExit{0%,67%{opacity:1}100%{opacity:0}}
+@media(prefers-reduced-motion:reduce){.overlay{display:none}}
