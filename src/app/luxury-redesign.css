@@ -400,3 +400,22 @@ body:not(:has(.ar-luxury-shop)) .site-header .desktop-nav .cp-nav-group>a{font-s
 }
 @media(max-width:390px){.ar-public-main .ar-sticky-buy-bar .ar-sticky-buy-price{font-size:17px}}
 @media(max-width:780px){.ar-public-main .detail-layout{padding-bottom:150px}}
+/* Reserve the approved full composition before images load. */
+.ar-public-main .ar-luxe-collections-hero.ar-shop-studio-hero {height:auto;min-height:0}
+.ar-public-main .ar-luxe-collections-visual.ar-shop-studio-art,
+.ar-public-main .ar-luxe-story-art.ar-story-brand-art {
+  width:100%;height:auto;min-height:0;aspect-ratio:3 / 2;
+}
+.ar-public-main .ar-shop-studio-art {background:#43291c}
+.ar-public-main .ar-shop-studio-art::after {display:none}
+.ar-public-main .ar-shop-studio-art .ar-luxe-collections-photo,
+.ar-public-main .ar-story-brand-art .ar-story-brand-fabric {
+  object-fit:contain!important;object-position:center!important;
+}
+.ar-public-main .ar-story-brand-art {display:grid;place-items:center;background:#fbfaf8}
+.ar-public-main .ar-story-brand-art .ar-story-brand-wordmark {
+  position:relative;
+  width:43%;height:auto;
+  transform:translateY(-8%);
+  object-fit:contain!important;
+}

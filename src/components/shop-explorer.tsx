@@ -211,15 +211,15 @@ export function ShopExplorer({products,settings}:{products:Product[];settings:St
   <div className="ar-shop-filter-note"><span aria-hidden="true">✦</span> All prices are in Pakistani Rupees.</div>
  </>;
  return <div className="ar-shop-page">
-  <section className="ar-d1-width ar-luxe-collections-hero ar-shop-hero" aria-label="Shop the Alden Rovell collection">
+  <section className="ar-d1-width ar-luxe-collections-hero ar-shop-hero ar-shop-studio-hero" aria-label="Shop the Alden Rovell collection">
    <div className="ar-luxe-collections-copy">
     <span className="ar-d1-eyebrow">ALDEN ROVELL / THE CURATED EDIT</span>
     <h1>Shop the <em>Collection.</em></h1>
     <p>Jewellery, footwear, watches and wellness essentials — curated for everyday elegance.</p>
     <span className="ar-luxe-collections-note">{products.length} {products.length===1?'PRODUCT':'PRODUCTS'} <span aria-hidden="true">✦</span> DELIVERED ACROSS PAKISTAN</span>
    </div>
-   <div className="ar-luxe-collections-visual">
-    <Image src="/collection-covers/collections-hero.webp" fill priority unoptimized className="ar-luxe-collections-photo" alt="Alden Rovell curated collection" sizes="(max-width:780px) 100vw, 55vw"/>
+   <div className="ar-luxe-collections-visual ar-shop-studio-art">
+    <Image src="/collection-covers/shop-chocolate-studio.webp" fill priority unoptimized className="ar-luxe-collections-photo" alt="Alden Rovell black mules, gold-tone watch and silver-tone ring in a warm chocolate studio scene" sizes="(max-width:780px) 100vw, 55vw"/>
    </div>
   </section>
   <section className="ar-d1-width ar-d1-policies ar-shop-policies" aria-label="Delivery, returns and checkout information">
