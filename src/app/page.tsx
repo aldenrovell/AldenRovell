@@ -12,14 +12,14 @@ export const dynamic='force-dynamic';
 export const metadata:Metadata={title:{absolute:'Alden Rovell | Curated Jewellery, Footwear & Massagers in Pakistan'},description:SITE_DESCRIPTION,alternates:{canonical:SITE_URL+'/'},openGraph:{title:'Alden Rovell | The Curated Collection',description:SITE_DESCRIPTION,url:SITE_URL+'/',images:[{url:SITE_URL+'/brand/landscape-cover.png',alt:'Alden Rovell'}]}};
 type Cat={name:string;label:string;description:string;kind:'existing'|'planned';cover:string;audience?:'men'|'women'};
 const collections:Cat[]=[
-{name:'Massagers',label:'Massagers',description:'Wellness & relaxation',kind:'existing',cover:'massagers'},
-{name:'Jewellery',label:'Jewellery',description:'Timeless accents',kind:'existing',cover:'jewellery'},
-{name:'Footwear',label:"Men's Footwear",description:'Discover the selection',kind:'existing',cover:'mens-footwear',audience:'men'},
-{name:'Footwear',label:"Women's Footwear",description:'Refined everyday styles',kind:'existing',cover:'womens-footwear',audience:'women'},
-{name:"Men's Watches",label:"Men's Watches",description:'Launching soon',kind:'planned',cover:'mens-watches'},
-{name:"Women's Watches",label:"Women's Watches",description:'Launching soon',kind:'planned',cover:'womens-watches'},
-{name:"Men's T-Shirts",label:"Men's T-Shirts",description:'Everyday streetwear',kind:'planned',cover:'mens-tshirts'},
-{name:"Women's T-Shirts",label:"Women's T-Shirts",description:'Shop our T-shirts',kind:'existing',cover:'womens-tshirts'}
+{name:'Massagers',label:'Massagers',description:'Wellness & relaxation',kind:'existing',cover:'/collection-covers/chocolate-v2/massagers.webp'},
+{name:'Jewellery',label:'Jewellery',description:'Timeless accents',kind:'existing',cover:'/collection-covers/hero-heart-necklace-chocolate.webp'},
+{name:'Footwear',label:"Men's Footwear",description:'Discover the selection',kind:'existing',cover:'/collection-covers/chocolate-v2/mens-footwear.webp',audience:'men'},
+{name:'Footwear',label:"Women's Footwear",description:'Refined everyday styles',kind:'existing',cover:'/products/catalog-chocolate-v1/pmeowmeow-01.webp',audience:'women'},
+{name:"Men's Watches",label:"Men's Watches",description:'Launching soon',kind:'planned',cover:'/collection-covers/hero-couple-watch-chocolate.webp'},
+{name:"Women's Watches",label:"Women's Watches",description:'Launching soon',kind:'planned',cover:'/collection-covers/chocolate-v2/womens-watches.webp'},
+{name:"Men's T-Shirts",label:"Men's T-Shirts",description:'Everyday streetwear',kind:'planned',cover:'/collection-covers/chocolate-v2/mens-tshirts.webp'},
+{name:"Women's T-Shirts",label:"Women's T-Shirts",description:'Shop our T-shirts',kind:'existing',cover:'/collection-covers/chocolate-v2/womens-tshirts.webp'}
 ];
 const category=(p:Product)=>p.category.split('/')[0].trim();
 const featuredProducts:readonly {slug:string;title:string;description:string;alt:string;previewImage:string;heroImage?:string}[]=[
@@ -76,14 +76,13 @@ export default async function Home(){
   <section id="ar-collections" className="ar-d1-width ar-d1-categories" aria-label="Shop our collections">
    <div className="ar-luxe-section-heading"><span className="ar-d1-eyebrow">CURATED FOR YOU</span><h2>Shop by <em>Category</em></h2><p>Explore the Alden Rovell collections.</p></div>
    <div className="ar-d1-category-grid ar-luxe-active-categories">{availableCollections.map(c=>{
-     const cover='/collection-covers/'+c.cover+'.webp';
      return <Link href={'/shop?category='+encodeURIComponent(c.name)+(c.audience?'&audience='+c.audience:'')} key={c.label} className="ar-d1-category-card">
-      <div className="ar-d1-category-image"><Image src={cover} fill unoptimized alt={c.label+' collection cover'} sizes="(max-width:700px) 46vw, 18vw" className="object-cover"/></div>
+      <div className="ar-d1-category-image"><Image src={c.cover} fill unoptimized alt={c.label+' collection cover'} sizes="(max-width:700px) 46vw, 18vw" className="object-cover"/></div>
       <strong>{c.label} <ArrowUpRight size={14}/></strong><span>{c.description}</span>
      </Link>;
    })}</div>
    {upcomingCollections.length>0&&<div className="ar-luxe-coming-row" aria-label="Upcoming collections">{upcomingCollections.map(c=><div className="ar-luxe-coming-item" key={c.label}>
-    <div className="ar-luxe-coming-image"><Image src={'/collection-covers/'+c.cover+'.webp'} fill unoptimized alt={c.label+' collection preview'} sizes="85px"/></div>
+    <div className="ar-luxe-coming-image"><Image src={c.cover} fill unoptimized alt={c.label+' collection preview'} sizes="85px"/></div>
     <div><strong>{c.label}</strong><span>Coming soon</span></div>
    </div>)}</div>}
   </section>
