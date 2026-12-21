@@ -38,3 +38,9 @@
 .card{border:1px solid #ead9ca;border-radius:20px;box-shadow:0 12px 27px #7d443011;background:#fffaf5}
 .end{background:#f4e2d5}
 @media(max-width:780px){.hero{padding:40px 18px 48px;grid-template-columns:1fr}.brandPanel{height:235px;border-radius:19px}.copy h1{font-size:clamp(37px,8vw,55px)!important}.manifesto{padding:55px 22px}}
+
+/* Match the approved homepage About artwork without changing the story copy. */
+.brandPanel{height:auto;aspect-ratio:3/2;background:#fbfaf8}
+.storyImage{object-fit:contain!important}
+.storyWordmark{position:relative;z-index:1;width:43%;height:auto;transform:translateY(-8%)}
+@media(min-width:781px){.hero{grid-template-columns:minmax(0,46fr) minmax(0,54fr)}}

@@ -19,7 +19,8 @@ export default function About(){
     <Link href="/shop" className={styles.primary}>Discover the collections <ArrowUpRight size={18}/></Link>
    </div>
    <div className={styles.brandPanel}>
-    <Image src="/collection-covers/collections-hero.webp" fill unoptimized priority alt="Alden Rovell curated fashion and accessories collection" sizes="(max-width:780px) 100vw, 45vw" className={styles.storyImage}/>
+    <Image src="/collection-covers/about-ivory-oxblood.webp" fill unoptimized priority alt="" sizes="(max-width:780px) 100vw, 53vw" className={styles.storyImage}/>
+    <Image src="/brand/primary-header.png" width={2116} height={442} unoptimized alt="Alden Rovell" className={styles.storyWordmark}/>
     <span className={styles.panelCaption}>THE ALDEN ROVELL EDIT</span>
    </div>
   </section>
