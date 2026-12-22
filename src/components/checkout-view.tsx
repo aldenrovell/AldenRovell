@@ -12,7 +12,7 @@ const provinces=['Sindh','Punjab','Khyber Pakhtunkhwa','Balochistan','Islamabad 
 type Receipt={reference:string;subtotalPkr:number;totalPkr:number|null;shippingPkr:number|null};
 export function CheckoutView({products,settings}:{products:Product[];settings:StoreSettings}){
  const {items,clear}=useCart();
- const [form,setForm]=useState({name:'',phone:'',city:'',province:'Sindh',address:'',notes:''});
+ const [form,setForm]=useState({name:'',phone:'',email:'',city:'',province:'Sindh',address:'',notes:''});
  const [agree,setAgree]=useState(false),[sending,setSending]=useState(false),[error,setError]=useState(''),[receipt,setReceipt]=useState<Receipt|null>(null),[idempotency,setIdempotency]=useState('');
  const lines=items.map(x=>({...x,product:products.find(p=>p.id===x.id)}));
  const eligible=itemsAvailable(items,products);
@@ -44,6 +44,7 @@ export function CheckoutView({products,settings}:{products:Product[];settings:St
     <div className={"ar-quick-fields "+styles.fields}>
      <label>Full name <input autoComplete="name" required minLength={2} maxLength={100} placeholder="Your name" value={form.name} onChange={e=>setForm({...form,name:e.target.value})}/></label>
      <label>Mobile number <input autoComplete="tel-national" inputMode="tel" type="tel" required maxLength={16} placeholder="03XXXXXXXXX" value={form.phone} onChange={e=>setForm({...form,phone:e.target.value})}/></label>
+     <label>Email address (optional) <input type="email" autoComplete="email" maxLength={254} placeholder="you@example.com" value={form.email} onChange={e=>setForm({...form,email:e.target.value})}/></label>
      <label>City <input autoComplete="address-level2" required minLength={2} maxLength={80} placeholder="Your city" value={form.city} onChange={e=>setForm({...form,city:e.target.value})}/></label>
      <label>Province / Region <select autoComplete="address-level1" value={form.province} onChange={e=>setForm({...form,province:e.target.value})}>{provinces.map(p=><option key={p}>{p}</option>)}</select></label>
      <label className="ar-full">Complete delivery address <textarea autoComplete="street-address" required minLength={10} maxLength={350} rows={2} placeholder="House, street, area and nearest landmark" value={form.address} onChange={e=>setForm({...form,address:e.target.value})}/></label>

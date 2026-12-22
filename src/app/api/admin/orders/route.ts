@@ -1,7 +1,7 @@
 import {NextResponse} from 'next/server';import {requireAdmin} from '@/lib/store';
 export async function GET(req:Request){
  const a=await requireAdmin(req);if(!a.ok)return NextResponse.json({error:a.message},{status:a.status});
- const {data,error}=await a.db.from('store_orders').select('id,reference,customer_name,phone,city,province,address,notes,items,subtotal_pkr,shipping_pkr,total_pkr,status,created_at').order('created_at',{ascending:false}).limit(100);
+ const {data,error}=await a.db.from('store_orders').select('id,reference,customer_name,phone,customer_email,city,province,address,notes,items,subtotal_pkr,shipping_pkr,total_pkr,status,created_at').order('created_at',{ascending:false}).limit(100);
  return error?NextResponse.json({error:'Could not fetch orders'},{status:500}):NextResponse.json({orders:data??[]});
 }
 export async function PATCH(req:Request){

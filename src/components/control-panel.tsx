@@ -5,7 +5,7 @@ import {formatPrice,type Product} from '@/lib/types';
 type Member={email:string;role:string;active:boolean;permissions:string[]};
 type Category={id:string;name:string;slug:string;parent_id:string|null;visible:boolean;sort_order:number};
 type OrderLine={id:string;quantity:number;unit_price_pkr:number};
-type Order={id:string;reference:string;customer_name:string;phone:string;city:string;province:string;address:string;notes:string;items:OrderLine[];subtotal_pkr:number;shipping_pkr:number|null;total_pkr:number|null;status:string;created_at:string};
+type Order={id:string;reference:string;customer_name:string;phone:string;customer_email?:string|null;city:string;province:string;address:string;notes:string;items:OrderLine[];subtotal_pkr:number;shipping_pkr:number|null;total_pkr:number|null;status:string;created_at:string};
 type Message={id:string;customer_name:string;email:string;subject:string;body:string;status:string};
 const permissions=['products','prices','orders','messages','categories','content','media','contact','settings'];
 const modules=[{id:'overview',label:'Overview'},{id:'products',label:'Products'},{id:'orders',label:'Orders'},{id:'messages',label:'Inbox'},{id:'builder',label:'Website Builder'},{id:'team',label:'Team & Access'}];
@@ -89,7 +89,7 @@ export function ControlPanel(){
      <span><strong>{formatPrice(o.total_pkr)}</strong><span style={{display:'block',fontSize:12,color:'#687384'}}>View full order details</span></span>
     </summary>
     <div className="cp-order-details">
-     <div><strong>Customer & contact</strong><p>Name: {o.customer_name}</p><p>Phone: <a href={'tel:'+o.phone}>{o.phone}</a> {validPhone&&<> · <a href={'https://wa.me/'+whatsappPhone} target="_blank" rel="noopener noreferrer">WhatsApp customer</a></>}</p><p>Placed: {new Date(o.created_at).toLocaleString('en-PK',{dateStyle:'medium',timeStyle:'short'})}</p></div>
+     <div><strong>Customer & contact</strong><p>Name: {o.customer_name}</p><p>Phone: <a href={'tel:'+o.phone}>{o.phone}</a> {validPhone&&<> · <a href={'https://wa.me/'+whatsappPhone} target="_blank" rel="noopener noreferrer">WhatsApp customer</a></>}</p>{o.customer_email&&<p>Email: {o.customer_email}</p>}<p>Placed: {new Date(o.created_at).toLocaleString('en-PK',{dateStyle:'medium',timeStyle:'short'})}</p></div>
      <div><strong>Complete delivery address</strong><p style={{whiteSpace:'pre-wrap',overflowWrap:'anywhere'}}>{o.address||'Address not provided'}</p><p>{o.city}, {o.province}</p>{o.notes&&<p><strong>Delivery instructions:</strong> {o.notes}</p>}</div>
      <div><strong>Ordered products</strong>{Array.isArray(o.items)&&o.items.length?o.items.map((item,index)=>{const product=products.find(p=>p.id===item.id);return <p key={item.id+'-'+index}>{product?.title||item.id} · Qty {item.quantity} · {formatPrice(item.unit_price_pkr)} each · {formatPrice(item.quantity*item.unit_price_pkr)}</p>;}):<p>No items available in this order record.</p>}</div>
      <div><strong>Payment summary</strong><p>Subtotal: {formatPrice(o.subtotal_pkr)}</p><p>Delivery: {o.shipping_pkr===null?'To be confirmed':o.shipping_pkr===0?'FREE':formatPrice(o.shipping_pkr)}</p><p><strong>Total: {formatPrice(o.total_pkr)}</strong></p><p>Payment method: Cash on delivery (subject to confirmation)</p></div>
