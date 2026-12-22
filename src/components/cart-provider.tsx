@@ -1,6 +1,7 @@
 'use client';
 import {createContext,useCallback,useContext,useEffect,useRef,useState,type ReactNode} from 'react';
 import {cartItemKey,type CartItem} from '@/lib/types';
+import {trackTraffic} from '@/lib/traffic-client';
 type Selection=Pick<CartItem,'color'|'size'>;
 type CartContextType={items:CartItem[];count:number;deliveryCelebrationPending:boolean;takeDeliveryCelebration:()=>void;add:(id:string,quantity?:number,selection?:Selection)=>void;change:(line:CartItem,quantity:number)=>void;clear:()=>void};
 const Context=createContext<CartContextType|null>(null);
@@ -30,11 +31,11 @@ export function CartProvider({children}:{children:ReactNode}){
   else if(!qualifies)setDeliveryCelebrationPending(false);
  },[qualifies,ready]);
  const change=(line:CartItem,quantity:number)=>setItems(old=>quantity<=0?old.filter(x=>cartItemKey(x)!==cartItemKey(line)):old.map(x=>cartItemKey(x)===cartItemKey(line)?{...x,quantity:Math.min(Math.max(1,quantity),10)}:x));
- const add=(id:string,quantity=1,selection?:Selection)=>setItems(old=>{
+ const add=(id:string,quantity=1,selection?:Selection)=>{trackTraffic(4);setItems(old=>{
   const next:CartItem={id,quantity:Math.min(Math.max(1,quantity),10),...(selection?.color?{color:selection.color}:{}),...(selection?.size?{size:selection.size}:{})};
   const key=cartItemKey(next),match=old.find(x=>cartItemKey(x)===key);
   return match?old.map(x=>cartItemKey(x)===key?{...x,quantity:Math.min(10,x.quantity+next.quantity)}:x):[...old,next];
- });
+ });};
  return <Context.Provider value={{items,count,deliveryCelebrationPending,takeDeliveryCelebration,add,change,clear:()=>setItems([])}}>{children}</Context.Provider>;
 }
 export function useCart(){const ctx=useContext(Context);if(!ctx)throw new Error('CartProvider missing');return ctx;}

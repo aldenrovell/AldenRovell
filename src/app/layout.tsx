@@ -8,6 +8,7 @@ import '@/app/design01.css';
 import '@/app/design01-admin.css';
 import '@/app/luxury-redesign.css';
 import {CartProvider} from '@/components/cart-provider';
+import {StorefrontTraffic} from '@/components/storefront-traffic';
 import {SiteFrame} from '@/components/site-frame';
 import {SiteHeader} from '@/components/site-header';
 import {Footer} from '@/components/footer';
@@ -29,5 +30,5 @@ export const metadata:Metadata={
  twitter:{card:'summary_large_image',title:'Alden Rovell | Curated Finds in Pakistan',description:SITE_DESCRIPTION,images:['/brand/landscape-cover.png']}
 };
 export default function RootLayout({children}:{children:React.ReactNode}){
- return <html lang="en"><body><CartProvider><SiteFrame header={<SiteHeader/>} footer={<Footer/>}>{children}</SiteFrame></CartProvider></body></html>;
+ return <html lang="en"><body><CartProvider><StorefrontTraffic/><SiteFrame header={<SiteHeader/>} footer={<Footer/>}>{children}</SiteFrame></CartProvider></body></html>;
 }
