@@ -7,7 +7,7 @@ import {FaqList} from '@/components/faq-list';
 import './homepage-motion.css';
 import {FeaturedHero,type FeaturedSlide} from '@/components/featured-hero';
 import {SITE_URL,SITE_DESCRIPTION,homeStructuredData,serializeJsonLd} from '@/lib/seo';
-import {canPurchase,type Product} from '@/lib/types';
+import {canPurchase,watchCollectionDescription,type Product} from '@/lib/types';
 export const dynamic='force-dynamic';
 export const metadata:Metadata={title:{absolute:'Alden Rovell | Curated Jewellery, Footwear & Massagers in Pakistan'},description:SITE_DESCRIPTION,alternates:{canonical:SITE_URL+'/'},openGraph:{title:'Alden Rovell | The Curated Collection',description:SITE_DESCRIPTION,url:SITE_URL+'/',images:[{url:SITE_URL+'/brand/landscape-cover.png',alt:'Alden Rovell'}]}};
 type Cat={name:string;label:string;description:string;kind:'existing'|'planned';cover:string;audience?:'men'|'women'};
@@ -77,9 +77,10 @@ export default async function Home(){
   <section id="ar-collections" className="ar-d1-width ar-d1-categories" aria-label="Shop our collections">
    <div className="ar-luxe-section-heading"><span className="ar-d1-eyebrow">CURATED FOR YOU</span><h2>Shop by <em>Category</em></h2><p>Explore the Alden Rovell collections.</p></div>
    <div className="ar-d1-category-grid ar-luxe-active-categories">{availableCollections.map(c=>{
+     const description=c.name==="Men's Watches"||c.name==="Women's Watches"?watchCollectionDescription(products.filter(p=>category(p)===c.name)):c.description;
      return <Link href={'/shop?category='+encodeURIComponent(c.name)+(c.audience?'&audience='+c.audience:'')} key={c.label} className="ar-d1-category-card">
       <div className="ar-d1-category-image"><Image src={c.cover} fill unoptimized alt={c.label+' collection cover'} sizes="(max-width:700px) 46vw, 18vw" className="object-cover"/></div>
-      <strong>{c.label} <ArrowUpRight size={14}/></strong><span>{c.description}</span>
+      <strong>{c.label} <ArrowUpRight size={14}/></strong><span>{description}</span>
      </Link>;
    })}</div>
    {upcomingCollections.length>0&&<div className="ar-luxe-coming-row" aria-label="Upcoming collections">{upcomingCollections.map(c=><div className="ar-luxe-coming-item" key={c.label}>
