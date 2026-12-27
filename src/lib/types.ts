@@ -5,6 +5,13 @@ export type CartItem={id:string;quantity:number;color?:string;size?:string};
 export type StoreSettings={codEnabled:boolean;shippingFeePkr:number|null;notice:string|null};
 export const formatPrice=(n:number|null)=> n===null?'Price pending':`Rs. ${n.toLocaleString('en-PK')}`;
 export const canPurchase=(p:Product)=>p.published&&p.imagesApproved&&p.salesUnitVerified&&p.pricePkr!==null&&p.stock!==null&&p.stock>0;
+// A zero-stock listing is not a new or unverified collection. Keep purchase eligibility unchanged.
+export const productUnavailableCopy=(product:Product)=>{
+ if(canPurchase(product))return null;
+ if(product.published&&product.imagesApproved&&product.salesUnitVerified&&product.pricePkr!==null&&product.stock===0)
+   return {title:'Currently out of stock',description:'This item is not available to order right now. Contact us to check future availability.'};
+ return {title:'Availability needs confirmation',description:'Contact us to confirm price, availability and product details before ordering.'};
+};
 // Category cards must not advertise a watch as available merely because its listing is published.
 export const watchCollectionDescription=(products:Product[])=>{
  if(products.some(canPurchase))return 'Explore the collection';
